@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+  <key>CFBundleDisplayName</key><string>噜噜陪你</string>
+  <key>CFBundleName</key><string>LuluDay</string>
+  <key>CFBundleExecutable</key><string>LuluDay</string>
+  <key>CFBundleIdentifier</key><string>io.github.thriphenakob.luluday</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>1.1.0</string>
+  <key>CFBundleVersion</key><string>110</string>
+  <key>CFBundleIconFile</key><string>LuluDay.icns</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>LSUIElement</key><true/>
+  <key>LSMultipleInstancesProhibited</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>非官方同人桌宠 · MIT 许可仅覆盖代码，角色及视频相关权利归原权利人所有。</string>
+</dict></plist>

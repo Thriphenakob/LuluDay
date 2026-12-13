@@ -1,0 +1,84 @@
+name: macOS
+on:
+  push:
+    branches: [macos-desktop, main]
+    paths: ['macos/**', 'clips/**', 'library.txt', '.github/workflows/macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  resources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        id: assets
+        with:
+          path: build/mac/Resources
+          key: lulu-v1-${{ hashFiles('macos/assets.cjs', 'clips/*.webm', 'library.txt', 'LICENSE', 'ASSETS.md') }}
+      - name: Pack the 43 transparent videos
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          node macos/assets.cjs
+      - run: node macos/test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-data
+          path: build/mac/Resources/
+          retention-days: 1
+          compression-level: 0
+  build:
+    runs-on: macos-15
+    needs: resources
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: frame-data
+          path: build/mac/Resources
+      - run: bash macos/build.sh --prepared
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LuluDay-macOS-universal
+          path: build/mac/LuluDay-macOS-universal.zip
+          compression-level: 0
+          retention-days: 7
+  smoke:
+    name: Test ${{ matrix.runner }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LuluDay-macOS-universal
+      - name: Verify the same downloaded app on both chips
+        run: |
+          uname -m
+          sw_vers
+          ditto -x -k LuluDay-macOS-universal.zip .
+          codesign --verify --strict --verbose=2 LuluDay.app
+          exe=LuluDay.app/Contents/MacOS/LuluDay
+          xcrun lipo -verify_arch arm64 x86_64 "$exe"
+          "$exe" --test "$RUNNER_TEMP/test"
+          "$exe" --ui-test "$RUNNER_TEMP/window"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-${{ matrix.runner }}
+          path: ${{ runner.temp }}/window/*.png
+          retention-days: 5
+          if-no-files-found: warn

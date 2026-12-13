@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载程序</strong></a> · <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">Codex 开发</a>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载程序</strong></a> · <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">AI 定制</a>
 </p>
 
 ## 和噜噜一起过一天
@@ -33,9 +33,9 @@
 
 ## 下载与启动
 
-**[下载 Windows 64 位版](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe)**　下载完成后，双击 `LuluDay.exe` 即可运行。也可以到[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)查看版本说明和校验文件。
+**[下载 Windows 64 位版](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe)**　只需下载 `LuluDay.exe`，双击即可运行。43 段动画都在这一个文件里，无需安装，也不用下载源码。
 
-需要 64 位 Windows 及 .NET Framework 4.8（微软的桌面运行环境）。无需安装播放器、生成模型或 Codex。程序未签名，请核对来源和发行页提供的文件校验值。
+需要 64 位 Windows 及 .NET Framework 4.8（微软的桌面运行环境）。程序可以离线使用，无需播放器或 AI 工具。程序未签名，请核对来源和[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)提供的文件校验值。
 
 - **轻点或长按**　空闲时摸摸头，四秒内再点一下看它歪头笑。按住约一秒再松手，给它一个拥抱。
 - **右键**　打开小屋。想先玩一下，选「陪伴 → 小剧场 → 躲猫猫」，等它躲到门后再点一下。
@@ -53,11 +53,11 @@
 
 **存档留在本机。** 昵称、便签和手帐以明文保存在 `%LOCALAPPDATA%\LuluLife\companion.json`。离席判断使用 Windows 提供的空闲时长，可在「偏好」关闭。程序不读取屏幕内容或聊天记录。换电脑前可按[存档说明](docs/GUIDE.md#迁移存档)备份。
 
-## 让 Codex 帮你改成自己的版本
+## 让 AI 帮你优化和扩展自己的版本
 
-[下载源码](https://github.com/Thriphenakob/LuluDay/archive/refs/heads/main.zip)，解压后用 Codex 打开包含 `Build.ps1` 的文件夹。可以从一个小改动开始。
+想让噜噜少打扰你，或者给它添加新功能？[下载源码](https://github.com/Thriphenakob/LuluDay/archive/refs/heads/main.zip)并解压，用你喜欢的 AI 编程助手打开包含 `Build.ps1` 的文件夹。可以先把下面这段话发给它。
 
-> 先读 AGENTS.md。把「偶尔」模式改成每 20 到 30 分钟才主动邀请一次。保留手动点播、计时提醒和安静模式。用独立测试存档验证，告诉我改了哪里，再给我可以双击的程序。
+> 请先读 AGENTS.md。把「偶尔」模式改成每 20 到 30 分钟才主动邀请一次，再加一个 10 分钟的专注选项。保留原来的计时选项和安静模式。用独立测试存档验证，告诉我改了哪里，再给我可以双击的程序。
 
 在装有 FFmpeg（视频处理工具）的 Windows 开发环境中，打开 PowerShell（命令行工具）运行下面的命令。程序会生成在 `build\LuluDay.exe`。
 
@@ -66,6 +66,12 @@
 ```
 
 [开发指南](docs/DEVELOPMENT.md)介绍编译、测试、替换透明视频和重新导出动图的方法。[动作清单](library.txt)列出了全部 43 个片段。
+
+## 持续更新
+
+我们会陆续给噜噜添加新动作和新功能，让它在你专注、休息或回到桌前时，有更多和你打招呼的方式。
+
+你最想看到噜噜做什么？欢迎在 [GitHub 上留言](https://github.com/Thriphenakob/LuluDay/issues)。每次更新的内容和新版程序都会放在[发行页](https://github.com/Thriphenakob/LuluDay/releases)。
 
 ---
 

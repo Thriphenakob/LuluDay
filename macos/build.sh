@@ -25,7 +25,7 @@ done
 exe="$app/Contents/MacOS/LuluDay"
 xcrun lipo -create "$stage"/LuluDay-* -output "$exe"
 chmod 755 "$exe"
-xcrun lipo -verify_arch arm64 x86_64 "$exe"
+xcrun lipo "$exe" -verify_arch arm64 x86_64
 xcrun lipo -archs "$exe"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --strict --verbose=2 "$app"

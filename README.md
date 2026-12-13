@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="#下载与启动"><strong>下载程序</strong></a> · <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">Codex 开发</a>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载程序</strong></a> · <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">Codex 开发</a>
 </p>
 
 ## 和噜噜一起过一天
@@ -33,7 +33,7 @@
 
 ## 下载与启动
 
-**下载 Windows 64 位版**　打开本仓库的 **Releases（发行版）**，在最新版的 **Assets（下载文件）** 中选择 **`LuluDay.exe`**。双击即可运行。标为 `Source code` 的压缩包供开发使用。
+**[下载 Windows 64 位版](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe)**　下载完成后，双击 `LuluDay.exe` 即可运行。也可以到[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)查看版本说明和校验文件。
 
 需要 64 位 Windows 及 .NET Framework 4.8（微软的桌面运行环境）。无需安装播放器、生成模型或 Codex。程序未签名，请核对来源和发行页提供的文件校验值。
 
@@ -55,7 +55,7 @@
 
 ## 让 Codex 帮你改成自己的版本
 
-下载源码，解压后用 Codex 打开包含 `Build.ps1` 的文件夹。可以从一个小改动开始。
+[下载源码](https://github.com/Thriphenakob/LuluDay/archive/refs/heads/main.zip)，解压后用 Codex 打开包含 `Build.ps1` 的文件夹。可以从一个小改动开始。
 
 > 先读 AGENTS.md。把「偶尔」模式改成每 20 到 30 分钟才主动邀请一次。保留手动点播、计时提醒和安静模式。用独立测试存档验证，告诉我改了哪里，再给我可以双击的程序。
 

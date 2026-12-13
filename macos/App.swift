@@ -111,6 +111,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
     var drag:Drag?
     var velocity=NSPoint.zero
     var lastTick=0.0, lastSave=0.0, lastUI=0.0, lastIdle=0.0, idle=0.0
+    var seenInput=Date().timeIntervalSince1970
     var previous="",lastSay="",lastModel=""
     var lastOrigin=NSPoint(x:-99999,y:-99999)
     var allowThrow=false,walkSign:CGFloat=1
@@ -214,11 +215,13 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         save()
     }
     @objc func restore(){
+        seenInput=now;idle=0
         hidden=false;pet.setFrameOrigin(fit(pet.frame.origin))
         render();pet.orderFrontRegardless();placeBubble()
     }
     @objc func openFromMenu(){restore();showHome()}
     func press(){
+        seenInput=now;idle=0
         home?.orderOut(nil)
         velocity = .zero
         drag=Drag(cursor:NSEvent.mouseLocation,origin:pet.frame.origin,start:now)
@@ -242,6 +245,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         }else {act("tap",now-d.start>0.65 ? "long":head ? "head":"body")}
     }
     func act(_ cmd:String,_ value:String=""){
+        seenInput=now;idle=0
         engine.act(cmd,value,at:now)
         save();render()
         updateHome()
@@ -283,7 +287,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
             lastIdle=time
             let events: [CGEventType] = [.mouseMoved,.leftMouseDown,.rightMouseDown,.keyDown,.scrollWheel,.leftMouseDragged]
             let elapsed=events.map { CGEventSource.secondsSinceLastEventType(.combinedSessionState,eventType:$0) }.min() ?? 0
-            idle=elapsed.isFinite ? elapsed : -1
+            idle=elapsed.isFinite ? min(elapsed,max(0,time-seenInput)) : -1
         }
         let frame=engine.frame(at:time,inactive:hidden ? -1:idle,blocked:drag != nil || home?.isVisible==true,
             lift:drag?.moved==true ? max(0,time-(drag?.start ?? time)) : -1)
@@ -320,6 +324,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
 
     func showHome(_ page:Int=0) {
         if drag != nil{return}
+        seenInput=now;idle=0
+        _=engine.frame(at:now,inactive:0,blocked:false,lift:-1)
         velocity = .zero
         currentPage=page
         if home==nil {
@@ -345,13 +351,15 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         }
         guard let window=home else{return}
         let screen=pet.screen?.visibleFrame ?? mainBounds
-        let w=min(402,screen.width-14), h=min(632,screen.height-20)
+        // Account for the title bar explicitly. WebKit gets the requested content height.
+        let chrome=window.frame.height-window.contentLayoutRect.height
+        let w=min(402,screen.width-14), h=min(680+chrome,screen.height-20)
         let x=pet.frame.maxX+w+10<screen.maxX ? pet.frame.maxX+6 : pet.frame.minX-w-6
         window.setFrame(NSRect(x:clamp(x,screen.minX+6,screen.maxX-w-6),
             y:clamp(pet.frame.minY,screen.minY+6,screen.maxY-h-6),width:w,height:h),display:true)
         NSApp.activate(ignoringOtherApps:true)
         window.makeKeyAndOrderFront(nil)
-        updateHome(page)
+        updateHome(page,initial:true)
     }
     func windowWillClose(_ notification: Notification) {save()}
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping (WKNavigationActionPolicy)->Void){
@@ -400,6 +408,21 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         guard let view=web,let window=home,window.isVisible,pet.isVisible,body.image != nil else {failSmoke("missing window");return}
         let pages=[0,1,2,3,4,2]
         if testStep==pages.count {
+            guard !pet.isOpaque, !pet.hasShadow, pet.frame.width==154, body.bounds.width>100,
+                  status.button?.image != nil, status.menu != nil, body.window===pet else {
+                failSmoke("transparent pet and menu");return
+            }
+            let original=pet.frame.origin
+            act("zoom","2")
+            guard pet.frame.width==204 && body.bounds.width==204 else{failSmoke("resize");return}
+            act("zoom","1")
+            pet.setFrameOrigin(fit(original))
+            act("tap","long")
+            guard previous.hasPrefix("arms-") else{failSmoke("long press");return}
+            act("focus","一起写字")
+            act("pause")
+            guard engine.panelData().contains("已暂停") else{failSmoke("pause from window");return}
+            act("stop")
             tuck()
             guard !pet.isVisible else {failSmoke("hide");return}
             restore()
@@ -415,6 +438,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
                 document.querySelector('nav .selected')?.dataset.value === '\(p)' &&
                 document.querySelector('main').textContent.length>8 &&
                 [...document.images].every(x=>x.complete && x.naturalWidth>0) &&
+                (!document.querySelector('[data-act=random]') ||
+                  document.querySelector('[data-act=random]').getBoundingClientRect().bottom<=document.querySelector('main').getBoundingClientRect().bottom+1) &&
                 (!document.querySelector('.actions') || document.querySelectorAll('.actions img').length>=9)
                 """
                 view.evaluateJavaScript(js){ok,error in

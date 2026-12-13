@@ -79,7 +79,11 @@ function render(force=false){
   if(key!==stateKey||force){
     const old=el('body').scrollTop,focusID=document.activeElement.id,cur=document.activeElement.selectionStart;
     el('nav').innerHTML=tabs.map((s,i)=>button(s,'page',i,i===page?'selected':'')).join('');
-    el('body').innerHTML=[focus,notes,actions,diary,prefs][page](v);
+    const body=el('body');
+    body.innerHTML=[focus,notes,actions,diary,prefs][page](v);
+    const tiles=body.querySelectorAll('.actions button').length;
+    body.className=tiles?'play':'';
+    body.style.setProperty('--rows',String(Math.ceil(tiles/4)));
     el('body').scrollTop=force?0:old;
     if(!force&&focusID&&el(focusID)&&el(focusID).tagName==='INPUT'){el(focusID).focus();el(focusID).setSelectionRange(cur,cur)}
     key=stateKey;

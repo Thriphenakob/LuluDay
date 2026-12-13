@@ -43,3 +43,11 @@ footer{position:relative;padding-top:10px;flex:none}footer button{background:#f6
 #toast:not(:empty){position:absolute;bottom:42px;max-width:98%;margin:auto;padding:9px 14px;background:#244836;color:white;border-radius:12px;left:0;right:0;text-align:center;font-size:13px}
 details{padding:10px 2px;color:var(--muted);font-size:12px}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:11px}
 @media(max-height:580px){header{padding:6px 12px}header img{height:56px;width:52px}h1{font-size:17px}#bond{display:none}}
+main.play{display:flex;flex-direction:column;gap:8px;padding:2px 1px}
+main.play>*{flex:none}
+main.play .actions{flex:1 1 auto;margin:0;min-height:calc(var(--rows) * 59px);grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+main.play .actions button{min-height:0;padding:3px 1px 4px;overflow:hidden}
+main.play .actions img{flex:1 1 auto;min-height:0;max-height:65px;object-fit:contain}
+main.play .wide,main.play .hint{margin:0}
+@media(max-height:650px){main.play .hint{display:none}main.play .actions img{max-height:52px}.timer{padding:10px 14px}#clock{font-size:37px}}
+@media(max-height:625px){main .timer~.hint{display:none}}

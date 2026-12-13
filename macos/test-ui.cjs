@@ -11,7 +11,7 @@ async function run(){
   let life=new global.LuluLife(lib,'',t);
   const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH||undefined});
   try {
-    const page=await browser.newPage({viewport:{width:402,height:632}});
+    const page=await browser.newPage({viewport:{width:402,height:680}});
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     const send=async(model,section=-1)=>page.evaluate(([m,p,lib])=>window.receive(m,p,lib,'MIT License'),[model,section,lib]);
@@ -56,6 +56,18 @@ async function run(){
       count+=await page.locator('.actions button').count();await shot('play'+i);
     }
     assert.equal(count,43);
+    for (const height of [680,640,604]) {
+      await page.setViewportSize({width:402,height});
+      for(let i=0;i<4;i++){
+        await page.click('[data-act=group][data-value="'+i+'"]');
+        const fits=await page.evaluate(()=>{
+          const content=document.querySelector('main').getBoundingClientRect();
+          const cta=document.querySelector('[data-act=random]').getBoundingClientRect();
+          return cta.bottom<=content.bottom+1 && [...document.querySelectorAll('.actions img')].every(im=>im.height>20);
+        });
+        assert.ok(fits,'action list and CTA at '+height+' tab '+i);
+      }
+    }
     await page.click('[data-value=peek]');
     await page.waitForTimeout(75);assert.equal(life.pose,'peek');
     await page.click('nav button:nth-child(4)');await shot('diary');

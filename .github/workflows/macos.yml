@@ -48,37 +48,34 @@ jobs:
       - run: bash macos/build.sh --prepared
       - uses: actions/upload-artifact@v4
         with:
-          name: LuluDay-macOS-universal
-          path: build/mac/LuluDay-macOS-universal.zip
+          name: LuluDay-macOS-arm64
+          path: build/mac/LuluDay-macOS-arm64.zip
           compression-level: 0
           retention-days: 7
   smoke:
-    name: Test ${{ matrix.runner }}
+    name: Test Apple Silicon
     needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     timeout-minutes: 8
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: LuluDay-macOS-universal
-      - name: Verify the same downloaded app on both chips
+          name: LuluDay-macOS-arm64
+      - name: Verify and launch the downloaded Apple Silicon app
         run: |
-          uname -m
+          test "$(uname -m)" = arm64
           sw_vers
-          ditto -x -k LuluDay-macOS-universal.zip .
+          ditto -x -k LuluDay-macOS-arm64.zip .
           codesign --verify --strict --verbose=2 LuluDay.app
           exe=LuluDay.app/Contents/MacOS/LuluDay
-          xcrun lipo "$exe" -verify_arch arm64 x86_64
+          test "$(xcrun lipo -archs "$exe")" = arm64
+          echo "Apple Silicon only: $(xcrun lipo -archs "$exe")"
           "$exe" --test "$RUNNER_TEMP/test"
           "$exe" --ui-test "$RUNNER_TEMP/window"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: window-${{ matrix.runner }}
+          name: window-macos-arm64
           path: ${{ runner.temp }}/window/*.png
           retention-days: 5
           if-no-files-found: warn

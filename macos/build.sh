@@ -16,20 +16,17 @@ cp "$out/Resources/"{ASSETS.md,LICENSE,frames.sha256,library.json,LuluDay.icns,v
 cp -R "$out/Resources/thumbs" "$app/Contents/Resources/"
 cp macos/engine.js macos/ui/{home.css,home.html,home.js} "$app/Contents/Resources/"
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
-for arch in arm64 x86_64; do
-  xcrun swiftc -swift-version 5 -parse-as-library -O -whole-module-optimization -sdk "$sdk" \
-    -target "$arch-apple-macosx12.0" -framework AppKit -framework WebKit \
-    -framework JavaScriptCore -lcompression -framework CryptoKit \
-    macos/{Frames,Engine,App}.swift -o "$stage/LuluDay-$arch"
-done
 exe="$app/Contents/MacOS/LuluDay"
-xcrun lipo -create "$stage"/LuluDay-* -output "$exe"
+xcrun swiftc -swift-version 5 -parse-as-library -O -whole-module-optimization -sdk "$sdk" \
+  -target arm64-apple-macosx12.0 -framework AppKit -framework WebKit \
+  -framework JavaScriptCore -lcompression -framework CryptoKit \
+  macos/{Frames,Engine,App}.swift -o "$exe"
 chmod 755 "$exe"
-xcrun lipo "$exe" -verify_arch arm64 x86_64
-xcrun lipo -archs "$exe"
+test "$(xcrun lipo -archs "$exe")" = arm64
+echo "Architecture: arm64 (Apple Silicon)"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --strict --verbose=2 "$app"
 "$exe" --test "$stage/test"
-ditto -c -k --keepParent --norsrc "$app" "$out/LuluDay-macOS-universal.zip"
-shasum -a 256 "$out/LuluDay-macOS-universal.zip"
+ditto -c -k --keepParent --norsrc "$app" "$out/LuluDay-macOS-arm64.zip"
+shasum -a 256 "$out/LuluDay-macOS-arm64.zip"
 echo "Build ready in $out"

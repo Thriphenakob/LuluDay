@@ -5,11 +5,12 @@
 <p align="center"><strong>你忙你的，桌角留给噜噜。</strong></p>
 
 <p align="center">
-  Windows 桌宠 · 43 段动作 · 离线运行 · 非官方同人
+  Windows 和 macOS 桌宠 · 43 段动作 · 离线运行 · 非官方同人
 </p>
 
 <p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载程序</strong></a> · <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">AI 定制</a>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载 Windows 版</strong></a>　·　<a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay-macOS-arm64.zip"><strong>下载 Mac 版（M 系列）</strong></a><br>
+  <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">AI 定制</a>
 </p>
 
 ## 和噜噜一起过一天
@@ -33,13 +34,16 @@
 
 ## 下载与启动
 
-**[下载 Windows 64 位版](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe)**　只需下载 `LuluDay.exe`，双击即可运行。43 段动画都在这一个文件里，无需安装，也不用下载源码。
+| 选择系统 | 怎么打开 |
+| --- | --- |
+| [Windows 64 位](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 双击 `LuluDay.exe`，需要 .NET Framework 4.8（微软的桌面运行环境）。 |
+| [Mac · M 系列芯片](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay-macOS-arm64.zip) | 需要 macOS 12 或以上版本。解压后，把 `LuluDay.app` 拖进「应用程序」再打开。 |
 
-需要 64 位 Windows 及 .NET Framework 4.8（微软的桌面运行环境）。程序可以离线使用，无需播放器或 AI 工具。程序未签名，请核对来源和[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)提供的文件校验值。
+两个版本都内置 43 段动画，可以离线使用，无需播放器、源码或 AI 工具。Windows 版未签名。Mac 版采用本地临时签名，未经 Apple 开发者身份签名或公证，首次打开可能被系统拦截。请核对[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)的校验值，参阅 [Mac 首次打开说明](docs/MAC.md)。
 
 - **轻点或长按**　空闲时摸摸头，四秒内再点一下看它歪头笑。按住约一秒再松手，给它一个拥抱。
 - **右键**　打开小屋。想先玩一下，选「陪伴 → 小剧场 → 躲猫猫」，等它躲到门后再点一下。
-- **拖动**　把它放到顺眼的位置。右键选「暂时藏起」后，从任务栏托盘找回，或再双击一次程序。
+- **拖动**　把它放到顺眼的位置。选「暂时藏起」后，Windows 在任务栏托盘找回，Mac 在屏幕顶部菜单栏点噜噜的小头像。
 
 ## 试一轮五分钟的专注
 
@@ -51,7 +55,7 @@
   <img width="31%" src="docs/images/act3.png" alt="陪伴页的小剧场，可点播躲猫猫等动作">
 </p>
 
-**存档留在本机。** 昵称、便签和手帐以明文保存在 `%LOCALAPPDATA%\LuluLife\companion.json`。离席判断使用 Windows 提供的空闲时长，可在「偏好」关闭。程序不读取屏幕内容或聊天记录。换电脑前可按[存档说明](docs/GUIDE.md#迁移存档)备份。
+**存档留在本机。** 昵称、便签和手帐以明文保存在本机，两个系统的存档格式各自独立。离席判断使用系统空闲时长，可在「偏好」关闭。换电脑前可按 [Windows 存档说明](docs/GUIDE.md#迁移存档)或 [Mac 存档说明](docs/MAC.md)备份。
 
 ## 让 AI 帮你优化和扩展自己的版本
 
@@ -59,7 +63,7 @@
 
 > 请先读 AGENTS.md。把「偶尔」模式改成每 20 到 30 分钟才主动邀请一次，再加一个 10 分钟的专注选项。保留原来的计时选项和安静模式。用独立测试存档验证，告诉我改了哪里，再给我可以双击的程序。
 
-在装有 FFmpeg（视频处理工具）的 Windows 开发环境中，打开 PowerShell（命令行工具）运行下面的命令。程序会生成在 `build\LuluDay.exe`。
+在装有 FFmpeg（视频处理工具）的 Windows 开发环境中，打开 PowerShell（命令行工具）运行下面的命令。程序会生成在 `build\LuluDay.exe`。在 Mac 上请看 [Mac 构建指南](docs/MAC.md#自行构建)。
 
 ```powershell
 .\Build.ps1 -Test

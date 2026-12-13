@@ -2,7 +2,7 @@
 
 [返回项目首页](../README.md)　·　[相处指南](GUIDE.md)　·　[协作约定](../AGENTS.md)
 
-LuluDay 是独立的 Windows 桌面程序，采用 C#（编程语言）和 WPF（Windows 桌面界面框架）。行为、存档和播放均在本机完成。源代码和 43 段已处理的透明视频足够生成程序。
+LuluDay 提供 Windows 和 macOS 两个版本。行为、存档和播放均在本机完成。两个版本共用 43 段透明视频和同一份动作清单。本文介绍 Windows 版的 C# 代码和 WPF（Windows 桌面界面框架），Mac 请看 [Mac 构建指南](MAC.md#自行构建)。
 
 ## 在 Windows 上构建
 

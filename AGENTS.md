@@ -4,6 +4,8 @@
 
 ## 从哪里开始
 
+以下 C# 文件负责 Windows 端。Mac 端在 `macos/`，先看 `docs/MAC.md`。修改交互时核对两边的事件时机，涉及动作资源时保持同一份 `library.txt`。
+
 - 想改台词、点击反馈、随机事件、专注和便签，先读 `Together.cs`。时间推进、空闲状态、频率和存档在 `Life.cs`。
 - 想改小屋界面，读 `Panel.cs`。桌面透明窗口、拖动和托盘在 `Desktop.cs`。
 - 想换动作，先读 `docs/DEVELOPMENT.md`。动作清单是 `library.txt`。缩略图、循环和互动帧都从零计数。
@@ -15,6 +17,8 @@
 角色画面由 `clips/` 中的透明视频提供。保持既有动作的视觉一致性和拖动手感。没有用户要求时，别增加鼠标追视、持续弹窗、联网或开机自启。脚本面向 PowerShell，程序使用 Windows 自带的 .NET Framework C# 编译器，保持 C# 5 兼容。
 
 ## 交付前
+
+Mac 端仅支持 M 系列芯片。运行 `bash macos/build.sh`，测试解压后的 `LuluDay.app`，检查 Apple Silicon 工作流结果。Mac 端改动需在 `macos/test.cjs` 或原生自检中覆盖。保存个人资料时避免覆盖真实存档。下列构建命令适用于 Windows。
 
 1. 为本次行为在 `Checks.cs` 补上能暴露问题的测试。执行 `.\Build.ps1 -Test`。若更改打包、视频或帧处理，再执行 `.\Build.ps1 -Pack -Test` 并检查画面。
 2. 测试会在 `build/tests/` 使用独立目录，不要把 `--test` 或 `--window-test` 指向用户目录。不要启动一只长驻桌宠替用户验收。

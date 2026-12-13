@@ -19,7 +19,7 @@ sdk="$(xcrun --sdk macosx --show-sdk-path)"
 for arch in arm64 x86_64; do
   xcrun swiftc -swift-version 5 -parse-as-library -O -whole-module-optimization -sdk "$sdk" \
     -target "$arch-apple-macosx12.0" -framework AppKit -framework WebKit \
-    -framework JavaScriptCore -framework Compression -framework CryptoKit \
+    -framework JavaScriptCore -lcompression -framework CryptoKit \
     macos/{Frames,Engine,App}.swift -o "$stage/LuluDay-$arch"
 done
 exe="$app/Contents/MacOS/LuluDay"

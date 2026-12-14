@@ -2,7 +2,7 @@
 
 [返回项目首页](../README.md)　·　[相处指南](GUIDE.md)　·　[协作约定](../AGENTS.md)
 
-LuluDay 提供 Windows 和 macOS 两个版本。行为、存档和播放均在本机完成。两个版本共用 43 段透明视频和同一份动作清单。本文介绍 Windows 版的 C# 代码和 WPF（Windows 桌面界面框架），Mac 请看 [Mac 构建指南](MAC.md#自行构建)。
+行为、存档和播放均在本机完成。Windows v1.5 使用根目录的 111 段动作清单。M 系列 Mac v1.1 使用 [43 段动作清单](../macos/library-v1.1.txt)和原版睡姿 `clips/sleep-v11.webm`。本文介绍 Windows 版的 C# 代码和 WPF（Windows 桌面界面框架），Mac 请看 [Mac 构建指南](MAC.md#自行构建)。
 
 ## 在 Windows 上构建
 
@@ -27,6 +27,9 @@ ffmpeg -hide_banner -decoders | Select-String libvpx-vp9
 
 | 想改的地方 | 从这里读 |
 | --- | --- |
+| 自己玩、偷吃与陪伴习惯 | [OwnLife.cs](../OwnLife.cs) 和 [OwnChecks.cs](../OwnChecks.cs) |
+| 饱腹、疲劳、作息与奇遇 | [Daily.cs](../Daily.cs)、[Rhythm.cs](../Rhythm.cs)、[Moments.cs](../Moments.cs) 和 [dialogue.txt](../dialogue.txt) |
+| 版本提醒 | [Updates.cs](../Updates.cs) 读取原仓库的最新正式发行。制作个人分支时，请同步调整仓库地址、版本号和更新设置。 |
 | 称呼、动作台词、随机故事 | [Together.cs](../Together.cs) 中的 `Tap`、`Surprise`、`Launch` 和 `Answer` |
 | 频率、离席反应、安静模式 | [Life.cs](../Life.cs) 中的 `Schedule`、`SetAway` 和 `Tick` |
 | 计时和便签 | [Together.cs](../Together.cs) 处理状态，[Panel.cs](../Panel.cs) 渲染小屋 |

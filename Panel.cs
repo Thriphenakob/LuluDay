@@ -109,7 +109,7 @@ namespace LuluLife
         }
     }
 
-    public class PanelWindow : Window
+    public partial class PanelWindow : Window
     {
         readonly Desktop host;
         readonly Life l;
@@ -158,6 +158,7 @@ namespace LuluLife
 
         public void Go(int p)
         {
+            if(p!=10)confirmForget=false;
             if (input != null)
                 draft = input.Text;
             page = p;
@@ -349,7 +350,7 @@ namespace LuluLife
             root.Children.Add(header);
             var grid = new Grid();
             header.Child = grid;
-            var portrait = UI.Pic(art.Get(m.Sleeping ? l.First("sleep", "flop") : l.Busy ? "desk" : l.Break ? "drink" : page == 1 ? "paper" : page == 3 ? "offer" : "wave"), 76);
+            var portrait = UI.Pic(art.Get(m.Sleeping ? l.BedPose : l.Busy ? "desk" : l.Break ? "drink" : page == 1 ? "paper" : page == 3 ? "offer" : "wave"), 76);
             portrait.HorizontalAlignment = HorizontalAlignment.Left;
             grid.Children.Add(portrait);
             var intro = new StackPanel
@@ -358,7 +359,7 @@ namespace LuluLife
                 VerticalAlignment = VerticalAlignment.Center
             };
             grid.Children.Add(intro);
-            intro.Children.Add(UI.Text("噜噜陪你", 20, "4F321A", true));
+            intro.Children.Add(UI.Text(Distribution.IsPreview?"噜噜陪你 · 自在版":"噜噜陪你", 17, "4F321A", true));
             status = UI.Text(l.TimeLabel, 13, "624321", true);
             intro.Children.Add(status);
             var days = UI.Text("相伴第 " + l.Days + " 天   ·   " + l.Rank, 12, "82602C");
@@ -384,14 +385,19 @@ namespace LuluLife
                     "手帐",
                     "偏好"
                 }[j];
-                nav.Children.Add(Btn(label, () => Go(p), page == j || (page == 5 && j == 4)));
+                if(j==4 && l.NewBuild && m.RemoteTag!=m.IgnoreTag)label+=" ·";
+                nav.Children.Add(Btn(label, () => Go(p), page == j || (page>=5 && page!=8 && j==4) || (page==8 && j==2)));
             }
 
             toast = Hint("");
             toast.Foreground = UI.Paint("466650");
             toast.Visibility = Visibility.Collapsed;
             root.Children.Add(toast);
-            if (page == 0)
+            if (page == 7) PersonalityPage(root);
+            else if (page == 8) FoodPage(root);
+            else if (page == 9) UpdatePage(root);
+            else if (page == 10) LittleDays(root);
+            else if (page == 0)
                 FocusPage(root);
             else if (page == 1)
                 Notes(root);
@@ -401,6 +407,8 @@ namespace LuluLife
                 Days(root);
             else if (page == 5)
                 About(root);
+            else if (page == 6)
+                NightPage(root);
             else
                 Settings(root);
             var end = Row(2);
@@ -423,9 +431,9 @@ namespace LuluLife
         {
             if (m.Sleeping)
             {
-                root.Children.Add(UI.Pic(art.Get(l.First("snooze", "sleep", "flop")), 144));
-                root.Children.Add(Hint("噜噜在睡觉。点它一下，就可以轻轻叫醒。"));
-                root.Children.Add(GoPlay("醒一醒", "wake", true));
+                root.Children.Add(UI.Pic(art.Get(l.BedPose), 144));
+                root.Children.Add(Hint(l.DeepSleep ? (l.StandingAsleep ? "眼睛又合上了，站着也能睡着。要叫醒它，请点下方按钮。" : "现在是深睡时间。挪动或轻点不会叫醒它，想让它陪你一会儿就点下方按钮。") : "噜噜在打盹，轻点它就能叫醒。"));
+                root.Children.Add(GoPlay("叫醒噜噜", "wake", true));
                 return;
             }
 
@@ -613,8 +621,8 @@ namespace LuluLife
         {
             if (l.Timed || m.Sleeping)
             {
-                root.Children.Add(UI.Pic(art.Get(m.Sleeping ? l.First("sleep", "flop") : l.Busy ? "desk" : "drink"), 126));
-                root.Children.Add(Hint(m.Sleeping ? "让它多睡一会，或者轻轻叫醒。" : "正在计时。想换个玩法，可以先结束这一轮。"));
+                root.Children.Add(UI.Pic(art.Get(m.Sleeping ? l.BedPose : l.Busy ? "desk" : "drink"), 126));
+                root.Children.Add(Hint(m.Sleeping ? (l.DeepSleep ? "现在睡得很沉，只有点下方按钮才能叫醒它。" : "让它多睡一会，或者轻轻叫醒。") : "正在计时。想换个玩法，可以先结束这一轮。"));
                 root.Children.Add(GoPlay(m.Sleeping ? "叫醒噜噜" : "结束计时", m.Sleeping ? "wake" : "stop", true));
                 return;
             }
@@ -632,14 +640,14 @@ namespace LuluLife
                 }, actionTab == n, 12));
             }
 
-            string kind = new[]
-            {
-                "play",
-                "work",
-                "rest",
-                "story"
-            }[actionTab];
-            var rows = art.Items.Where(c => c.Kind == kind).ToList();
+            var features=Row(2);
+            features.Children.Add(Btn("日常集  ·  "+art.Items.Count(c=>Life.FreshClip(c.Name)),()=>SelectTab(4),actionTab==4,12));
+            features.Children.Add(Btn("奇遇册  ·  "+m.Shared.Count+" / "+Life.Moments.Count,()=>SelectTab(5),actionTab==5,12));
+            root.Children.Add(features);
+            string kind = new[]{"play","work","rest","story","",""}[actionTab];
+            var rows = art.Items.Where(c => actionTab==4 ? Life.FreshClip(c.Name) :
+                actionTab==5 ? Life.Moments.ContainsKey(c.Name) : c.Kind == kind).ToList();
+            if(actionTab==5)root.Children.Add(Hint("选一段，等气泡出现再点噜噜。一起完成的奇遇会亮起。"));
             var tiles = new UniformGrid
             {
                 Columns = 4,
@@ -656,7 +664,9 @@ namespace LuluLife
                 var label = UI.Text(c.Label, 12, "553A22", true);
                 label.HorizontalAlignment = HorizontalAlignment.Center;
                 box.Children.Add(label);
-                var b = UI.Click(box, () => ActionKey("play/" + key), "F8F1E5", "FFE6AE");
+                bool shared=actionTab==5 && m.Shared.Contains(key);
+                var b = UI.Click(box, () => ActionKey("play/" + key), shared?"DDEEDC":"F8F1E5", "FFE6AE");
+                if(actionTab==5)b.ToolTip=shared?Life.Moments[key].Note:"等它开口，点一下试试。";
                 b.Height = 87;
                 b.Margin = new Thickness(3);
                 tiles.Children.Add(b);
@@ -666,11 +676,18 @@ namespace LuluLife
             var quick = Row(3);
             quick.Margin = new Thickness(0, 6, 0, 4);
             root.Children.Add(quick);
-            quick.Children.Add(GoPlay("分点零食", "feed"));
+            quick.Children.Add(Btn("开饭啦",()=>Go(8),true));
             quick.Children.Add(GoPlay(l.Stage < 0 ? "种花" : l.Stage == 3 ? "收花" : "看看小芽", "plant"));
             quick.Children.Add(GoPlay("睡觉", "sleep"));
-            root.Children.Add(GoPlay("今天玩什么？让噜噜来选", "event", true));
-            root.Children.Add(Hint("点一下和它打招呼，长按一会儿再松开。看见气泡邀请，点噜噜或气泡都能回应。"));
+            var lifeChoices=Row(2);
+            lifeChoices.Children.Add(GoPlay("今天玩什么？","event"));
+            lifeChoices.Children.Add(Btn("自己的小日子",()=>Go(10),true));
+            root.Children.Add(lifeChoices);
+            var stories=Row(2);
+            stories.Children.Add(GoPlay("闻闻小花","play/daisy"));
+            stories.Children.Add(GoPlay("预演晚安", "dream"));
+            root.Children.Add(stories);
+            root.Children.Add(Hint("白天摸摸头、戳肚皮，长按可以抱抱。夜里睡着后右键打开小屋，选「叫醒噜噜」。"));
         }
 
         void Days(StackPanel root)
@@ -713,6 +730,8 @@ namespace LuluLife
                 parts.Insert(0, "纸鹤 × " + m.PaperCranes);
             if (parts.Count > 0)
                 root.Children.Add(Hint(string.Join("　", parts)));
+            if(m.Shared.Count>0)
+                root.Children.Add(Btn("一起经历了 "+m.Shared.Count+" 件小事    ·    打开奇遇册",()=>SelectTab(5)));
             root.Children.Add(Label("我们的日记"));
             var lines = new StackPanel();
             foreach (string s in m.Diary)
@@ -762,6 +781,10 @@ namespace LuluLife
 
         void Settings(StackPanel root)
         {
+            root.Children.Add(Btn("性格与心情    ·    "+l.Style,()=>Go(7),true));
+            root.Children.Add(Btn("自己的小日子    ·    玩耍与偷吃",()=>Go(10)));
+            root.Children.Add(Btn(l.NewBuild?"发现新版本  "+m.RemoteTag:"检查更新    ·    "+Distribution.Label,()=>Go(9)));
+            root.Children.Add(Btn("作息与午睡   ·   " + (m.DailyRhythm ? Life.WallClock(m.BedMinute) + " – " + Life.WallClock(m.RiseMinute) : "夜间作息已关"), () => Go(6),true));
             root.Children.Add(Label("希望噜噜怎么叫你？可留空"));
             var entry = new DockPanel();
             var set = Btn("保存", () =>
@@ -801,6 +824,48 @@ namespace LuluLife
                 Refresh();
             }));
             root.Children.Add(Btn("关于噜噜陪你 · 代码与素材许可", () => Go(5)));
+        }
+
+        void AdjustClock(bool bedtime, int delta)
+        {
+            int t=((bedtime ? m.BedMinute : m.RiseMinute)+delta+1440)%1440;
+            if(t==(bedtime?m.RiseMinute:m.BedMinute))
+            {
+                Message("起床和睡觉时间需要错开。");
+                return;
+            }
+            if(bedtime)m.BedMinute=t; else m.RiseMinute=t;
+            l.RhythmChanged();
+            Refresh();
+        }
+        void ClockRow(StackPanel root, bool bedtime)
+        {
+            root.Children.Add(Label(bedtime ? "睡觉时间" : "起床时间"));
+            var row=Row(3);
+            row.Children.Add(Btn("早半小时",()=>AdjustClock(bedtime,-30)));
+            var clock=UI.Text(Life.WallClock(bedtime?m.BedMinute:m.RiseMinute),20,"315B47",true);
+            clock.HorizontalAlignment=HorizontalAlignment.Center;
+            row.Children.Add(clock);
+            row.Children.Add(Btn("晚半小时",()=>AdjustClock(bedtime,30)));
+            root.Children.Add(row);
+        }
+        void NightPage(StackPanel root)
+        {
+            root.Children.Add(Label("跟着这台电脑的本地时间生活"));
+            root.Children.Add(Toggle("晚上自己睡，早上自己醒",m.DailyRhythm,()=>{
+                m.DailyRhythm=!m.DailyRhythm; l.RhythmChanged();
+            }));
+            ClockRow(root,true);
+            ClockRow(root,false);
+            Choose(root,"睡姿 · 自动时白天枕手，夜里用小枕头",new[]{"自动","枕手趴睡","枕头晚安"},m.BedStyle,k=>m.BedStyle=k);
+            root.Children.Add(Hint("睡觉到起床之间是深睡时间，拖动、轻点和长按都不会吵醒它。右键选「叫醒噜噜」，它会困困地陪你，最长约 15 分钟，有时站着就睡着了。计时优先。"));
+            root.Children.Add(Toggle("午后或特别困时小睡 8 分钟",m.PowerNaps,()=>{
+                m.PowerNaps=!m.PowerNaps; l.RhythmChanged();
+            }));
+            root.Children.Add(Hint("13:00 到 13:30 或精力低时，一天最多小睡一次。手动点「睡觉」会睡到你叫醒。"));
+            if(!m.Sleeping && !l.Timed) root.Children.Add(GoPlay("预演一次晚安 · 约半分钟","dream",true));
+            if(m.Sleeping) root.Children.Add(GoPlay("叫醒噜噜","wake",true));
+            root.Children.Add(Btn("返回偏好",()=>Go(4)));
         }
 
         internal static string CodeLicense()

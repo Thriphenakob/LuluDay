@@ -11,11 +11,11 @@ using System.Diagnostics;
 using System.Windows.Interop;
 using System.Runtime.InteropServices;
 
-[assembly: System.Reflection.AssemblyTitle("噜噜陪你")]
+[assembly: System.Reflection.AssemblyTitle("噜噜陪你 · 1.5")]
 [assembly: System.Reflection.AssemblyProduct("LuluDay")]
 [assembly: System.Reflection.AssemblyDescription("非官方同人桌宠 · 仅程序代码采用 MIT 许可")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
 
 namespace LuluLife
 {
@@ -61,6 +61,13 @@ namespace LuluLife
 
                 bool owner;
                 EventWaitHandle old;
+                string other = Distribution.IsPreview ? @"Local\LuluLife-Capybara-4" : @"Local\LuluLife-15-Preview";
+                if (EventWaitHandle.TryOpenExisting(other,out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-14-Preview",out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-13-Preview",out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-NightPreview-1",out old))
+                {
+                    old.Dispose();
+                    MessageBox.Show("另一个版本的噜噜正在运行。请先右键噜噜，选择「保存并退出」。","噜噜陪你 · "+Distribution.Label);
+                    return 0;
+                }
                 if (EventWaitHandle.TryOpenExisting(@"Local\LuluLife-Capybara-1", out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-Capybara-2", out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-Capybara-3", out old))
                 {
                     old.Dispose();
@@ -68,7 +75,7 @@ namespace LuluLife
                     return 0;
                 }
 
-                using (var gate = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\LuluLife-Capybara-4", out owner))
+                using (var gate = new EventWaitHandle(false, EventResetMode.AutoReset, Distribution.Gate, out owner))
                 {
                     if (!owner)
                     {
@@ -188,7 +195,7 @@ namespace LuluLife
         }
     }
 
-    public class Desktop : Window
+    public partial class Desktop : Window
     {
         public readonly Life L;
         public readonly Art Art;
@@ -242,7 +249,7 @@ namespace LuluLife
             Art = new Art();
             L = new Life(Store.Load(Store.FileName), Art, Life.Clock, Environment.TickCount);
             Width = 316;
-            Title = "噜噜陪你 · 纯视频版";
+            Title = "噜噜陪你 · "+Distribution.Label;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;
@@ -284,6 +291,7 @@ namespace LuluLife
                     grab.Held = false;
                     flying = false;
                     ResolveDrop();
+                    if(grab.Moved) L.ReleaseCarry();
                     L.Schedule();
                 }
             };
@@ -404,6 +412,12 @@ namespace LuluLife
                 else
                     Restore();
             });
+            ctx.Items.Add("检查更新…",null,(s,e)=>{
+                Restore();
+                if(panel==null)Menu(9);else panel.Go(9);
+                CheckRelease(true);
+                if(panel!=null)panel.UpgradeChanged();
+            });
             ctx.Items.Add("退出噜噜", null, (s, e) => Close());
             tray.ContextMenuStrip = ctx;
             tray.Visible = true;
@@ -431,6 +445,13 @@ namespace LuluLife
 
         void CheckNotes()
         {
+            if(L.OpenUpdates || L.OpenFood)
+            {
+                int target=L.OpenUpdates?9:8;
+                L.OpenUpdates=L.OpenFood=false;
+                if(panel==null)Menu(target);else panel.Go(target);
+                return;
+            }
             if (L.OpenNotes)
             {
                 L.OpenNotes = false;
@@ -591,9 +612,7 @@ namespace LuluLife
                 return;
             if (!moving)
             {
-                L.Cancel();
-                L.Idle();
-                L.LiftTime = t;
+                L.BeginCarry(t);
             }
 
             x = grab.X;
@@ -632,11 +651,13 @@ namespace LuluLife
             var m = MousePoint();
             FollowDrag(m, now);
             Vector v;
-            flying = grab.End(m, now, M.ThrowEnabled && !M.Sleeping && !L.Busy, out v);
+            flying = grab.End(m, now, M.ThrowEnabled && !M.Sleeping && !L.SleepyCarry && !L.Timed, out v);
             body.ReleaseMouseCapture();
             if (!grab.Moved)
             {
-                L.Tap(e.GetPosition(body).Y < body.Height * .64, now - grab.T0 > .65);
+                Point touch=e.GetPosition(body);
+                bool fruit=touch.Y<body.Height*.24 && Math.Abs(touch.X-body.Width/2)<body.Width*.16;
+                L.Tap(touch.Y < body.Height * .64, now - grab.T0 > .65,fruit);
             }
             else
             {
@@ -644,7 +665,7 @@ namespace LuluLife
                 velocityX = v.X;
                 velocityY = v.Y;
                 L.Schedule();
-                L.Idle();
+                L.ReleaseCarry();
                 Save();
             }
 
@@ -719,6 +740,7 @@ namespace LuluLife
 
             bool paused = held || flying || panel != null || !IsVisible;
             L.Tick(t, paused);
+            UpdateTick(paused);
             if (!paused && !testing && t >= observe)
             {
                 observe = t + 2;
@@ -726,11 +748,12 @@ namespace LuluLife
                 {
                     Size = 8
                 };
-                if (M.Welcome || M.DeskBreak)
+                if (M.Welcome || M.DeskBreak || M.DailyLife)
                 {
                     if (GetLastInputInfo(ref stamp))
                     {
                         double seconds = unchecked((uint)Environment.TickCount - stamp.At) / 1000.0;
+                        L.ObserveDesk(seconds);
                         if (seconds > 135 && M.DeskBreak && !L.Timed)
                             M.NextBreak = t + 2700;
                         L.SetAway(seconds, true);
@@ -800,7 +823,7 @@ namespace LuluLife
         void Draw()
         {
             double t = L.Now;
-            bool carrying = (held && grab.Moved || flying) && !M.Sleeping;
+            bool carrying = held && grab.Moved || flying;
             var f = Art.Frame(L, t, carrying);
             bool flip = !carrying && L.Pose == "walk" && L.WalkCode > 0;
             if (flip != (body.RenderTransform is ScaleTransform))

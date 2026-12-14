@@ -2,7 +2,8 @@
 param(
     [switch]$Pack,
     [switch]$Test,
-    [switch]$Demo
+    [switch]$Demo,
+    [switch]$Preview
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,9 +52,10 @@ try {
     $common = $options + @($refs) + @(
         '/reference:System.Xaml.dll', '/reference:System.Web.Extensions.dll',
         '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll',
-        '/resource:build\video.pack,video.pack', '/resource:LICENSE,LICENSE'
+        '/resource:build\video.pack,video.pack', '/resource:LICENSE,LICENSE', '/resource:dialogue.txt,dialogue.txt'
     )
-    $files = @('Life.cs', 'Together.cs', 'Art.cs', 'Desktop.cs', 'Panel.cs', 'Checks.cs')
+    if ($Preview) { $common += '/define:PREVIEW' }
+    $files = @('Life.cs','Together.cs','Art.cs','Desktop.cs','Panel.cs','Checks.cs','Rhythm.cs','Daily.cs','Updates.cs','DailyPanel.cs','DailyChecks.cs','Moments.cs','MomentIndex.cs','MomentChecks.cs','OwnLife.cs','OwnChecks.cs')
     & $compiler @common /target:winexe /out:build\LuluDay.exe /win32icon:build\lulu.ico @files
     if ($LASTEXITCODE -ne 0) { throw 'App build failed. Close any running copy of build\LuluDay.exe.' }
     if ($Demo) {

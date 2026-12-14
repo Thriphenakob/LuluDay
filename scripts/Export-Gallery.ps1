@@ -12,9 +12,12 @@ try {
         peek      = 'F3EBFB'
         melon     = 'FFE8E0'
         sleep     = 'FBF1D9'
+        'own-cone-tap' = 'FFEDD9'
+        'own-sulk-tap' = 'E3EEE8'
+        'own-toys' = 'E4EBF9'
     }
     $names = @($shots.Keys)
-    $poster = @{}
+    $poster = @{'own-cone-tap'=156; 'own-sulk-tap'=260; 'own-toys'=149}
     foreach ($line in Get-Content -LiteralPath 'library.txt' -Encoding UTF8) {
         $parts = $line.Split('|')
         if ($parts.Count -ge 7) { $poster[$parts[0]] = [int]$parts[3] }

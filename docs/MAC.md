@@ -1,12 +1,12 @@
 # 在 Mac 上和噜噜一起工作
 
-[返回首页](../README.md)　·　[下载 M 系列版](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay-macOS-arm64.zip)　·　[相处指南](GUIDE.md)
+[返回首页](../README.md)　·　[下载 M 系列版 v1.1](https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip)　·　[相处指南](GUIDE.md)
 
 仅支持配备 Apple M 系列芯片、运行 macOS 12 或更高版本的 Mac。点左上角的苹果菜单 →「关于本机」即可查看芯片型号。43 段动作已经放进应用，运行时无需联网、安装播放器或登录账号。
 
 ## 第一次打开
 
-1. 从[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)下载 `LuluDay-macOS-arm64.zip`。双击解压，把 `LuluDay.app` 拖进「应用程序」。
+1. 从[Mac v1.1 发行页](https://github.com/Thriphenakob/LuluDay/releases/tag/v1.1.0)下载 `LuluDay-macOS-arm64.zip`。双击解压，把 `LuluDay.app` 拖进「应用程序」。
 2. 双击打开。噜噜会出现在桌角，屏幕顶部菜单栏也会多一个小头像。程序常驻菜单栏，Dock 里没有单独的图标。
 3. 在噜噜身上右键，或按住 Control 再点一下，打开小屋。试试「陪伴 → 小剧场 → 躲猫猫」。等它躲好，再点一下回应。
 

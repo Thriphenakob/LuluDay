@@ -16,7 +16,8 @@ function ffmpeg(args, input) {
   return r.stdout;
 }
 const width=192,height=208,frame=width*height*4;
-const rows=fs.readFileSync('library.txt','utf8').trim().split(/\r?\n/).filter(x=>x && !x.startsWith('#'));
+// Keep the tested M-series 1.1 interaction cues while Windows ships its new engine.
+const rows=fs.readFileSync('macos/library-v1.1.txt','utf8').trim().split(/\r?\n/).filter(x=>x && !x.startsWith('#'));
 function filter(id, override) {
   const base='scale=224:224:flags=lanczos,crop=192:208:16:0';
   if(override) return override;
@@ -43,7 +44,8 @@ let frames=0;
 for(const row of rows){
   const [id,label,kind,thumb,a,b,cue,extra]=row.split('|');
   if(!/^[a-z][a-z0-9_-]*$/.test(id)||Object.hasOwn(library,id))throw Error('Invalid clip '+id);
-  const decoded=ffmpeg(['-vcodec','libvpx-vp9','-i','clips/'+id+'.webm','-an','-vf','format=rgba,'+filter(id,extra),'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgra','-']);
+  const source=id==='sleep'?'sleep-v11':id;
+  const decoded=ffmpeg(['-vcodec','libvpx-vp9','-i','clips/'+source+'.webm','-an','-vf','format=rgba,'+filter(id,extra),'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgra','-']);
   const count=decoded.length/frame;
   if(!Number.isInteger(count)||count<12||[thumb,a,b,cue].some(x=>!/^\d+$/.test(x)||+x>=count)||+a>+b)throw Error(id+' invalid index');
   header(str(row));header(u32(count));

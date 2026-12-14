@@ -16,7 +16,7 @@ namespace LuluLife
         public bool Done;
     }
 
-    public class Memory
+    public partial class Memory
     {
         public double Start, Last, Food = 60, Rest = 80, Mood = 76, Plant, LastPat, LastSnack, LastOuting;
         public double X = -99999, Y = -99999;
@@ -32,25 +32,44 @@ namespace LuluLife
         public bool Paused;
         public int PaperCranes;
         public string LastStory = "";
+        public bool DailyRhythm = true, PowerNaps = true;
+        public int BedMinute = 1410, RiseMinute = 450, BedStyle;
+        public double SleepEnd, RestAfter;
+        // Only an explicit wake in the context panel can begin a night visit.
+        public double KeptAwakeUntil, NightCall, StandAt;
+        public string SleepKind = "", LastNapDay = "", Bedding="";
     }
 
     public static class Store
     {
-        public static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LuluLife");
+        public static readonly string Root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        public static readonly string Folder = Path.Combine(Root, Distribution.IsPreview ? "LuluLife-15-Preview" : "LuluLife");
         public static string FileName = Path.Combine(Folder, "companion.json");
         static JavaScriptSerializer json = new JavaScriptSerializer();
-        public static Memory Load(string path)
+        internal static List<string> Candidates(string path,string root,bool preview)
         {
             var paths = new List<string>
             {
                 path,
                 path + ".bak"
             };
-            if (path == Path.Combine(Folder, "companion.json") && !File.Exists(path) && !File.Exists(path + ".bak"))
+            if (!File.Exists(path) && !File.Exists(path + ".bak"))
             {
-                paths.Add(Path.Combine(Folder, "days.json"));
-                paths.Add(Path.Combine(Folder, "days.json.bak"));
+                var folders=preview ? new[]{"LuluLife-14-Preview","LuluLife-13-Preview","LuluLife","LuluLife-NightPreview"} : new[]{"LuluLife-15-Preview","LuluLife-14-Preview","LuluLife-13-Preview","LuluLife-NightPreview"};
+                var candidates=folders.SelectMany(dir=>new[]{Path.Combine(root,dir,"companion.json"),Path.Combine(root,dir,"companion.json.bak")});
+                paths.AddRange(candidates.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc));
+                paths.Add(Path.Combine(root,"LuluLife","days.json"));
+                paths.Add(Path.Combine(root,"LuluLife","days.json.bak"));
             }
+            return paths;
+        }
+        public static Memory Load(string path)
+        {
+            // Keep tests and exports away from all real user profiles.
+            return Read(path==Path.Combine(Folder,"companion.json") ? Candidates(path,Root,Distribution.IsPreview) : new List<string>{path,path+".bak"});
+        }
+        internal static Memory Read(List<string> paths)
+        {
 
             foreach (string f in paths)
                 try
@@ -176,7 +195,7 @@ namespace LuluLife
         {
             get
             {
-                return M.Sleeping ? "睡着了" : M.Paused ? "歇一会儿" : Busy ? "陪你专注" : Break ? "一起休息" : Away ? "在等你回来" : Offer != "" ? "在等你回应" : M.Rest < 25 ? "打瞌睡" : M.Food < 30 ? "想吃点什么" : M.Mood > 84 ? "心情很好" : "悠闲自在";
+                return M.Sleeping ? (StandingAsleep ? "站着睡着了" : M.SleepKind == "nap" ? "打个小盹" : "睡着了") : M.Paused ? "歇一会儿" : Busy ? "陪你专注" : Break ? "一起休息" : Away ? "在等你回来" : Offer != "" ? "在等你回应" : Feeling;
             }
         }
 
@@ -270,6 +289,9 @@ namespace LuluLife
             Art = a;
             R = new Random(seed);
             Now = t;
+            InitRhythm();
+            InitDaily();
+            InitOwn();
             bool first = M.Start <= 0;
             double off = Now - M.Last;
             if (first)
@@ -280,7 +302,9 @@ namespace LuluLife
 
             Lift = First("lift", "invite");
             NewDay();
+            TrimHabits();
             Age();
+            starting=false;
             Schedule();
             nextSolo = Now + R.Next(15, 35);
             if (M.NextBreak < Now || off > 300)
@@ -297,14 +321,25 @@ namespace LuluLife
 
             if (M.Sleeping)
             {
+                if(NightOffDuty && (M.SleepKind=="nap" || M.SleepKind=="demo")){M.SleepKind="night";M.SleepEnd=0;}
+                if(StandingAsleep && NightOffDuty && M.SleepEnd<=Now){SettleOnPillow();return;}
+                if (SleepDueToEnd()) { WakeNaturally(); return; }
                 NapLoop();
+                Since -= Art.Clips[Pose].A / 24.0;
                 return;
             }
 
-            string msg = first ? "你好呀！右键告诉我今天想做什么。" : Active != null ? Name + "上次的便签还在，接着做吗？" : off > 14400 ? Name + "回来啦。小橘子也等着你呢。" : Local.Hour < 6 ? "这么晚还在忙？我小声一点。" : Local.Hour < 11 ? "早呀！今天先做哪件小事？" : Name + "我在呢。";
-            Play("wave", M.Quiet ? "" : msg);
-            if (Active != null && !M.Quiet)
-                Ask("resume", msg, 13);
+            if (NightOffDuty)
+            {
+                NightRoutine(true);
+                return;
+            }
+            Play("wave");
+            if(first&&!M.Quiet&&M.Voice>0)Speak("你好呀！右键打开小屋，看看今天吃什么。");
+            else if(CanChat()){
+                if(Active!=null) AutoAsk("resume","resume",13);
+                else Chat(off>14400 ? "return" : Local.Hour<6?"late":Local.Hour<11?"morning":"hello");
+            }
         }
 
         void NewDay()
@@ -314,6 +349,7 @@ namespace LuluLife
                 return;
             M.Streak = M.Day == Local.AddDays(-1).ToString("yyyyMMdd", CultureInfo.InvariantCulture) ? M.Streak + 1 : 1;
             M.Day = id;
+            TrimHabits();
             M.TodayCount = 0;
             M.TodaySeconds = 0;
             M.TodayDone = 0;
@@ -332,21 +368,22 @@ namespace LuluLife
 
             if (elapsed < 1)
                 return;
-            double s = Math.Min(5400, elapsed);
-            M.Food = Math.Max(10, M.Food - s / (M.Sleeping ? 560 : 230));
-            M.Mood = Math.Max(25, M.Mood - s / 580);
-            M.Rest = Clamp(M.Rest + (M.Sleeping || Away || Break ? s / 12 : elapsed > 180 ? s / 110 : -s / 310));
+            LiveFor(elapsed);
             M.Last = Now;
         }
 
         public void Schedule()
         {
             nextEvent = Now + (M.Pace == 0 ? R.Next(620, 1020) : M.Pace == 2 ? R.Next(96, 210) : R.Next(270, 504));
-            nextSolo = Now + R.Next(28, 68);
+            nextSolo = Now + SoloGap();
         }
 
         public void Cancel()
         {
+            ResetEpisode();
+            settling = "";
+            pendingPet = 0;
+            handlingPet = false;
             ReactionHold = false;
             Offer = "";
             offerUntil = 0;
@@ -376,6 +413,8 @@ namespace LuluLife
 
         public void Play(string id, string msg = "", double hold = 0, string after = "")
         {
+            ResetEpisode();
+            retracting=false;
             Pose = First(id);
             Since = Now;
             Hold = Math.Max(0, hold);
@@ -402,6 +441,7 @@ namespace LuluLife
                 return;
             }
 
+            if(NightOffDuty){NightRoutine(false);return;}
             string id = Any(lastIdle, "resting", "blink", "companion", "calm");
             lastIdle = id;
             if (M.Quiet || Busy)
@@ -412,17 +452,22 @@ namespace LuluLife
         public int FrameIndex(double at)
         {
             Clip c = Art.Clips[Pose];
+            if(retracting)return Math.Max(0,c.At-(int)(Math.Max(0,at-Since)*24));
             if (ReactionHold)
             {
                 int n = Pose == "sorry" ? 1 : Pose == "peek" ? 2 : Pose == "yam" ? 3 : 0;
+                if(Moments.ContainsKey(Pose))n=2;
                 return c.At + (int)Math.Round(n * Math.Sin((at - Since - c.At / 24.0) * 1.35));
             }
 
-            return c.Frame(at - Since, Hold);
+            double elapsed=at-Since;
+            if(respondingAt>0 && at>respondingAt)elapsed+=(at-respondingAt)*.6;
+            return c.Frame(elapsed, Hold);
         }
 
         public void SetAway(double inactive, bool visible)
         {
+            if(NightOffDuty)return;
             if (!visible || M.Sleeping || M.Quiet || !M.Welcome)
             {
                 if (Away)
@@ -435,7 +480,7 @@ namespace LuluLife
                 return;
             }
 
-            if (inactive >= 185 && !Away && !Timed)
+            if (inactive >= 185 && !Away && !Timed && settling == "" && Now >= ignoreIdleUntil)
             {
                 Away = true;
                 awayStart = Now;
@@ -453,10 +498,11 @@ namespace LuluLife
                 {
                     M.LastAway = Now;
                     Dirty = true;
-                    Play("wave", Active != null ? "刚才的小纸条，还帮你夹着呢。" : Pick("回来啦。给你留了靠窗的位置。", "我也刚刚醒，嘿嘿。", "看，我还在老地方。"));
+                    RiseFromPose(First("rub","wave"), "");
+                    Chat("return");
                 }
                 else
-                    Idle();
+                    RiseFromPose("resting", "");
             }
 
             if (inactive > 145 && !Timed)
@@ -475,6 +521,8 @@ namespace LuluLife
             }
 
             if (pause)
+                return;
+            if (ProcessRest())
                 return;
             if (Away || M.Sleeping)
             {
@@ -498,7 +546,7 @@ namespace LuluLife
                     reminder.Due = 0;
                     Dirty = true;
                     deadlineAction = reminder.Id.ToString();
-                    Play(First("memo", "paper"));
+                    Play(First("clock", "paper"));
                     Ask("due", "你让我记的「" + Short(reminder.Name) + "」，要开始吗？", 18);
                     return;
                 }
@@ -515,6 +563,16 @@ namespace LuluLife
 
             if (Now < Until)
                 return;
+            if(StepOwn())return;
+            if (pendingPet != 0 && handlingPet && !Timed && Offer == "")
+            {
+                bool head = pendingPet != 2;
+                bool orange = pendingPet == 3;
+                pendingPet = 0;
+                PetResponse(head, true,orange);
+                return;
+            }
+            handlingPet = false;
             if (Offer != "")
             {
                 if (After != "")
@@ -523,6 +581,8 @@ namespace LuluLife
                     After = "";
                     Play(p);
                 }
+                else if(NightOffDuty)
+                    Play(First("droop","doze"),"",6);
                 else
                     Play("blink");
                 return;
@@ -532,7 +592,8 @@ namespace LuluLife
             {
                 string next = After;
                 After = "";
-                Play(next);
+                if(next=="pout" && M.PoutUntil>Now)Play(next,"花瓣呢……只剩下这根小棍了。",1.4);
+                else Play(next);
                 return;
             }
 
@@ -542,13 +603,16 @@ namespace LuluLife
                 return;
             }
 
+            if (TryRest()) return;
             if (!M.Quiet)
             {
+                if(TryDaily())return;
+                if(TryOwn())return;
                 if (M.DeskBreak && Now >= M.NextBreak)
                 {
                     M.NextBreak = Now + 45 * 60;
                     Play(First("tea", "drink"));
-                    Ask("rest", "忙了好一阵，陪我歇 " + M.Gap + " 分钟？", 16);
+                    AutoAsk("rest","deskbreak",16);
                     return;
                 }
 
@@ -558,9 +622,9 @@ namespace LuluLife
                     Dirty = true;
                     Play(Stage == 1 ? First("leaf", "think") : First("offer", "leaf"));
                     if (Stage == 3)
-                        Ask("bloom", "我们的小花开了，点我收下吧。", 12);
+                        AutoAsk("bloom","bloom",12);
                     else
-                        Speak("有两片小叶子了！");
+                        Chat("leaf");
                     return;
                 }
 
@@ -572,10 +636,7 @@ namespace LuluLife
 
                 if (Now >= nextSolo)
                 {
-                    nextSolo = Now + (M.Pace == 0 ? R.Next(105, 165) : M.Pace == 2 ? R.Next(16, 37) : R.Next(39, 78));
-                    var idle = Any(M.RecentPlay, "think", "doze", "read", "soft", "calm", "edge", "focusbird", "paper", "tidy", M.Roaming ? "walk" : "blink", Local.Hour >= 21 ? "snooze" : "blink");
-                    M.RecentPlay = idle;
-                    Play(idle);
+                    DailyIdle();
                     return;
                 }
             }

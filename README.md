@@ -5,13 +5,29 @@
 <p align="center"><strong>你忙你的，桌角留给噜噜。</strong></p>
 
 <p align="center">
-  Windows 和 macOS 桌宠 · 43 段动作 · 离线运行 · 非官方同人
+  Windows v1.5 · 111 段动作　｜　M 系列 Mac v1.1 · 43 段动作　｜　非官方同人
 </p>
 
 <p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载 Windows 版</strong></a>　·　<a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay-macOS-arm64.zip"><strong>下载 Mac 版（M 系列）</strong></a><br>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载 Windows 版</strong></a>　·　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac 版（M 系列）</strong></a><br>
   <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">AI 定制</a>
 </p>
+
+## 你没看它的时候　·　Windows v1.5
+
+噜噜悄悄拿出一支甜筒。趁它还没吃到，点它一下试试。下次先别出声，看看它会怎么做。
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/motion/own-cone-tap.gif" alt="噜噜发现你在看，连忙藏起甜筒"><br><strong>偷吃被发现</strong><br><sub>我手里什么也没有。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/own-sulk-tap.gif" alt="噜噜抱臂闹脾气，偷偷回头，最后张开手"><br><strong>偷偷看一眼</strong><br><sub>你也在看我呀。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/own-toys.gif" alt="噜噜自己叠积木，玩累了抱住枕头"><br><strong>自己玩一会儿</strong><br><sub>今天的塔又倒啦。</sub></td>
+  </tr>
+</table>
+
+右键打开 **陪伴 → 自己的小日子**，白天可以直接试演。喜欢安静的话，在「偏好 → 性格与心情」把主动开口设为 0，它依然会自己玩。还有 13 个奇遇等你一起完成。
+
+**Windows 老用户请手动更新一次。** v1.0 和 v1.1 没有更新提示。先在旧版点「保存并退出」，再下载新版替换原程序，原来的便签和手帐会继续使用。v1.5 默认每 24 小时向 GitHub 检查一次正式版，发现更新会提醒你，由你决定是否下载。可在「偏好 → 检查更新」关闭。
 
 ## 和噜噜一起过一天
 
@@ -37,11 +53,11 @@
 | 选择系统 | 怎么打开 |
 | --- | --- |
 | [Windows 64 位](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 双击 `LuluDay.exe`，需要 .NET Framework 4.8（微软的桌面运行环境）。 |
-| [Mac · M 系列芯片](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay-macOS-arm64.zip) | 需要 macOS 12 或以上版本。解压后，把 `LuluDay.app` 拖进「应用程序」再打开。 |
+| [Mac · M 系列芯片](https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip) | 需要 macOS 12 或以上版本。解压后，把 `LuluDay.app` 拖进「应用程序」再打开。 |
 
-两个版本都内置 43 段动画，可以离线使用，无需播放器、源码或 AI 工具。Windows 版未签名。Mac 版采用本地临时签名，未经 Apple 开发者身份签名或公证，首次打开可能被系统拦截。请核对[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)的校验值，参阅 [Mac 首次打开说明](docs/MAC.md)。
+两个版本都内置动画，可以离线使用，无需播放器、源码或 AI 工具。Mac 目前保留 v1.1，尚无 Windows v1.5 的新日常与更新提醒。Windows 版未签名。Mac 版采用本地临时签名，未经 Apple 开发者身份签名或公证，首次打开可能被系统拦截。请核对[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)的校验值，参阅 [Mac 首次打开说明](docs/MAC.md)。
 
-- **轻点或长按**　空闲时摸摸头，四秒内再点一下看它歪头笑。按住约一秒再松手，给它一个拥抱。
+- **轻点或长按**　空闲时摸摸头或戳戳肚皮，反应会随心情变化。按住约一秒再松手，给它一个拥抱。
 - **右键**　打开小屋。想先玩一下，选「陪伴 → 小剧场 → 躲猫猫」，等它躲到门后再点一下。
 - **拖动**　把它放到顺眼的位置。选「暂时藏起」后，Windows 在任务栏托盘找回，Mac 在屏幕顶部菜单栏点噜噜的小头像。
 
@@ -69,7 +85,7 @@
 .\Build.ps1 -Test
 ```
 
-[开发指南](docs/DEVELOPMENT.md)介绍编译、测试、替换透明视频和重新导出动图的方法。[动作清单](library.txt)列出了全部 43 个片段。
+[开发指南](docs/DEVELOPMENT.md)介绍编译、测试、替换透明视频和重新导出动图的方法。查看 [Windows 动作清单](library.txt)或 [Mac 动作清单](macos/library-v1.1.txt)。
 
 ## 持续更新
 

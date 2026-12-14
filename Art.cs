@@ -46,7 +46,9 @@ namespace LuluLife
                     double len = B - A;
                     if (len < 1)
                         return A;
-                    double n = Math.Max(1, Math.Round(hold * 24 / (2 * len)));
+                    // A whole breath takes a few seconds. Only retime the sleeping loop.
+                    double n = Math.Max(1, Math.Round(Name=="sleep" || Name=="pillow" ?
+                        hold/3.8 : hold * 24 / (2 * len)));
                     double x = (f - A) * n / (hold * 24);
                     double tri = 1 - Math.Abs(2 * (x - Math.Floor(x)) - 1);
                     return Math.Min(B, A + (int)Math.Round(len * tri));
@@ -158,17 +160,11 @@ namespace LuluLife
 
         public BitmapSource Frame(Life l, double time, bool carried)
         {
-            if (carried && !l.M.Sleeping)
+            if (carried)
             {
-                Clip c = Clips[l.Lift];
-                int f = c.A;
-                if (c.B > c.A)
-                {
-                    int q = (int)((time - l.LiftTime) * 24) % (2 * (c.B - c.A));
-                    f = c.B - Math.Abs(q - (c.B - c.A));
-                }
-
-                return Show(c.Name, f);
+                string id;
+                int f=l.CarryFrame(time,out id);
+                return Show(id, f);
             }
 
             return Show(l.Pose, l.FrameIndex(time));

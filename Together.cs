@@ -132,8 +132,10 @@ namespace LuluLife
 
         public void BeginWork(int minutes)
         {
-            if (Busy)
+            if (Busy || DeepSleep)
                 return;
+            ForgetBed();
+            M.UnwindUntil=0;
             M.Sleeping = false;
             Away = false;
             Cancel();
@@ -148,7 +150,7 @@ namespace LuluLife
             if (Active != null)
                 Active.Due = 0;
             Log("一起专注 " + minutes + " 分钟" + (Active == null ? "。" : "，做「" + WorkTitle + "」。"));
-            Play(First("sand", "paper", "desk"), Name + Pick("这段时间我陪你。", "我把沙漏翻过来啦。", "好，先做眼前这一步。"));
+            Play(First("sand", "paper", "desk"), Name + Line("start"));
         }
 
         public void Pause()
@@ -197,8 +199,10 @@ namespace LuluLife
 
         public void StartBreak(int minutes)
         {
+            if(DeepSleep)return;
             if (Timed)
                 StopWork(false);
+            ForgetBed();
             M.Sleeping = false;
             Away = false;
             Cancel();
@@ -208,7 +212,7 @@ namespace LuluLife
             M.End = Now + M.Length;
             M.Paused = false;
             Dirty = true;
-            Play(First("drink", "tea", "calm"), Pick("你也喝口水吧。", "先把手从键盘上松开一会儿。"));
+            Play(First("drink", "tea", "calm"), Line("break"));
             Log("一起歇 " + M.Gap + " 分钟。");
         }
 
@@ -238,16 +242,19 @@ namespace LuluLife
                 {
                     M.PaperCranes++;
                     M.Treasures++;
+                    Follow("paperReturn",R.Next(240,450));
                     Log("第 " + M.PaperCranes + " 只纸鹤，留给一起认真做事的今天。");
                 }
 
-                Play(crane ? "focusbird" : "edge");
-                Ask("rest", (crane ? "这只纸鹤送给你！" : "这一轮到点啦。") + "点我，歇 " + M.Gap + " 分钟。", 28);
+                bool grumpy=M.DailyLife && M.Strain>=68;
+                bool tired=M.DailyLife && (M.Rest<35 || M.Strain>=43);
+                Play(crane?"focusbird":grumpy?First("sulk","puzzled"):tired?First("slump","rub"):"edge");
+                Ask("rest", Line(crane?"crane":grumpy?"sulk":tired?"tired":"finish")+" 点我歇 "+M.Gap+" 分钟。",28);
             }
             else
             {
-                Play("wave");
-                Ask("resume", Active != null ? "回来做「" + Short(Active.Name, 9) + "」吗？点我继续。" : "休息好啦？点我再来一轮。", 24);
+                Play(First("beam","wave"));
+                Ask("resume", Active != null ? "回来做「" + Short(Active.Name, 9) + "」吗？点我继续。" : Line("resume"), 24);
             }
         }
 
@@ -266,33 +273,23 @@ namespace LuluLife
                 return;
             }
 
-            previousStudy = Any(previousStudy, "desk", "paper", "read", "brush", "desk");
+            if(M.DailyLife && M.Strain>=38 && previousStudy!="pause" && R.Next(3)==0){
+                previousStudy="pause";
+                Play(M.Strain>=68 ? First("sulk","hmm","pause") : First("slump","pause"),"",1.5);
+                return;
+            }
+            previousStudy = Any(previousStudy, "desk", "paper", "read", "brush", "desk", "notes");
             Play(previousStudy, "", Math.Min(Remaining, R.Next(52, 116)));
         }
 
         public void NapLoop()
         {
-            string asleep = First("sleep", "snooze", "flop");
-            Play(asleep, "", 86400);
+            Play(BedPose, "", 86400);
         }
 
         public void Wake()
         {
-            M.Sleeping = false;
-            Away = false;
-            Dirty = true;
-            Cancel();
-            if (Pose == "sleep" || Pose == "snooze" || Pose == "flop")
-            {
-                double pos = Art.Clips[Pose].A / 24.0;
-                Hold = 0;
-                Since = Now - pos;
-                Until = Since + Art.Clips[Pose].Duration;
-                After = "wave";
-                Speak("唔……我醒啦。");
-            }
-            else
-                Play("wave", "回来啦。");
+            LeaveBed(false);
         }
 
         public void Launch(string id)
@@ -314,6 +311,8 @@ namespace LuluLife
                 Scene = id;
                 switch (id)
                 {
+                    case "daisy":
+                        break;
                     case "sorry":
                         follow = "戳我一下，还能抱抱吗？";
                         break;
@@ -348,17 +347,16 @@ namespace LuluLife
                         follow = "有份小礼物。点我拆开。";
                         break;
                     default:
-                        Scene = "";
+                        if(!Moments.ContainsKey(id))Scene = "";
                         break;
                 }
+                if(Scene!="" && Phrases.Lines.ContainsKey(id+"Ask"))follow=Line(id+"Ask");
             }
 
-            if (id == "yam" || id == "ice" || id == "melon")
-            {
-                if (Now - M.LastSnack >= 18)
-                    M.Food = Clamp(M.Food + 18);
-                M.LastSnack = Now;
-                M.LastChoice = id;
+            // The gallery plays footage. Only deliberate feeding changes hunger.
+            if (id=="ball"||id=="jump"||id=="spin"){
+                if(Now-M.LastPlayTime>24 && M.DailyLife)M.Rest=Clamp(M.Rest-3);
+                M.LastPlayTime=Now;
             }
 
             if (id == "soak" || id == "pine")
@@ -384,7 +382,20 @@ namespace LuluLife
         {
             if (ReactionHold)
             {
+                if(Scene=="daisy"||Scene=="card"||Scene=="star"||Scene=="drawing"||Scene=="toy"||Scene=="boat"){
+                    string folding=Scene;
+                    Cancel();
+                    Play(folding);
+                    retracting=true;
+                    Until=Now+(Art.Clips[folding].At+1)/24.0;
+                    return;
+                }
+                bool moody=Scene=="grump" && M.DailyLife && M.SelfPlay && EnabledOwn;
                 ResumeScene();
+                if(moody){
+                    M.LastSulking=Now;Dirty=true;
+                    Episode="sulk";Part=1;
+                }
                 return;
             }
 
@@ -410,6 +421,8 @@ namespace LuluLife
             Offer = "";
             SpeechEnd = 0;
             Dirty = true;
+            if(a=="food"){OpenFood=true;Idle();return;}
+            if(a=="update"){OpenUpdates=true;Idle();return;}
             if (a == "rest")
             {
                 StartBreak(M.Gap);
@@ -455,8 +468,14 @@ namespace LuluLife
             {
                 ResumeScene();
                 Bond(1);
+                if(ShareMoment(id))return;
                 switch (id)
                 {
+                    case "daisy":
+                        M.PoutUntil=Now+75;M.Mood=Clamp(M.Mood-7);
+                        After=First("pout","puzzled");
+                        Log("闻了闻小雏菊，一个喷嚏，花瓣全飞啦。");
+                        return;
                     case "edge":
                         StartBreak(M.Gap);
                         return;
@@ -471,7 +490,7 @@ namespace LuluLife
                         Log("给了噜噜一个拥抱。");
                         return;
                     case "peek":
-                        Play("wave", "你怎么一下就找到我了！");
+                        Play("wave", Line("found"));
                         Log("在小门后找到了噜噜。");
                         return;
                     case "yam":
@@ -483,7 +502,7 @@ namespace LuluLife
                         Log("轻轻拉了噜噜一把。");
                         return;
                     case "tea":
-                        Speak("你一口，我一口。");
+                        Speak(Line("sharedTea"));
                         Log("一起喝了一杯茶。");
                         return;
                     case "offer":
@@ -499,7 +518,8 @@ namespace LuluLife
                     case "ball":
                         M.Rounds++;
                         Log("接到了第 " + M.Rounds + " 个球。");
-                        Play("grin", "接得真稳！");
+                        Play(First("heart","bashful","soft"), Line("caught"));
+                        Follow("game",R.Next(90,181));
                         return;
                 }
             }
@@ -554,6 +574,7 @@ namespace LuluLife
         {
             if (Timed || Away || M.Sleeping)
                 return;
+            if(!direct && NightOffDuty){NightRoutine(false);return;}
             Cancel();
             var bag = new List<string>();
             Action<string, int> put = (key, v) =>
@@ -562,29 +583,31 @@ namespace LuluLife
                     for (int i = 0; i < v; i++)
                         bag.Add(key);
             };
-            put("peek", 4);
+            put("peek", 1+M.Activity/14);
+            InviteDetails(put,direct);
             put("tea", 4);
             put("flop", 3);
             put("sorry", 2);
             put("invite", OpenCount > 0 ? 5 : 2);
             put("tidy", 3);
-            put("ball", 3);
+            put("ball", 1+M.Activity/12);
             put("plane", 2);
             put("light", 2);
             put("focusbird", 2);
-            put("spin", 2);
+            put("spin", 1+M.Activity/18);
             put("edge", 3);
             put("pine", 2);
             put("puzzled", 2);
-            put("grin", 2);
+            put("heart", 1+M.Affection/16);
+            put("arms",1+(int)(M.Affection*M.Attention/1400));
+            put("hmm",2);put("scratch",2);
+            if((direct||CanChat()) && M.PoutUntil<Now)put("daisy",3);
+            put("listen", 2);
+            put("bashful", 1);
             put("snooze", Local.Hour >= 20 || Local.Hour < 7 ? 5 : 1);
             put("soak", 2);
-            if (M.Food < 78)
-            {
-                put("yam", 3);
-                put("melon", 2);
-                put("ice", 1);
-            }
+            if (M.DailyLife && M.Food < 35)put("rumble",6);
+            if (M.DailyLife && M.Strain>=60){put("sulk",8);put("slump",6);}
 
             if (M.Friends > 3)
             {
@@ -592,23 +615,31 @@ namespace LuluLife
                 put("offer", 3);
             }
 
+            if(!direct && (IsDrowsy || M.Rest<32 || M.Strain>64 || M.UnwindUntil>Now))bag.RemoveAll(key=>key=="spin"||key=="ball"||key=="jump");
+            var fresh=bag.Where(k=>!M.Motions.Contains(k)&&k!=Pose).ToList();
+            if(fresh.Count>0)bag=fresh;
             string id = bag[R.Next(bag.Count)];
             LastRandom = id;
             Launch(id);
-            if (id == "pine")
-                Speak("今天有两颗菠萝。");
-            if (id == "light")
-                Speak("想到一个办法了！");
-            if (id == "snooze")
-                Speak("我先靠一会儿。");
-            if (id == "tidy")
-                Speak("边边角角我来收拾。");
-            if (id == "focusbird")
-                Speak("给你折了一只小纸鹤。");
+            Remember(id);
+            if(!direct && Scene!=""){
+                if(CanChat()){RegisterSpeech();}else{follow=""; Scene="";}
+            }
+            if(Scene==""){
+                string topic=id=="rumble"?"hungry":id=="slump"?"tired":id;
+                if(Phrases.Lines.ContainsKey(topic)){
+                    if(direct)Speak(Line(topic));else Chat(topic);
+                }
+            }
         }
 
-        public void Tap(bool head, bool longer = false)
+        public void Tap(bool head, bool longer = false, bool orange = false)
         {
+            if(DeepSleep)return;
+            if(!M.Sleeping && !Away && !Timed && !NightOffDuty){
+                Company();
+                if(TouchOwn(longer))return;
+            }
             if (M.Sleeping)
             {
                 Wake();
@@ -617,9 +648,7 @@ namespace LuluLife
 
             if (Away)
             {
-                Away = false;
-                Cancel();
-                Play("wave", "我还在这儿。");
+                Wake();
                 return;
             }
 
@@ -634,26 +663,54 @@ namespace LuluLife
                 Speak((M.Paused ? "已暂停，还剩 " : Busy ? "还有 " : "休息还剩 ") + ClockText(Remaining) + "。");
                 return;
             }
+            if(M.PoutUntil>Now){
+                if(Pose=="daisy"&&After!=""&&Now<Until)return;
+                Cancel();M.PoutUntil=0;Comfort(true);Bond(1);
+                Play(longer?"arms":"heart",longer?"嗯……抱一会儿就好。":"花瓣飞走了，你还在呢。");
+                Log("小花的事已经哄好啦。");return;
+            }
 
             if (Scene != "" && Art.Clips[Pose].At > 0 && Now - Since < Art.Clips[Pose].At / 24.0)
                 return;
-            bool again = Now - M.LastPat < 4;
-            if (!again)
-                Bond(1);
-            M.LastPat = Now;
-            Cancel();
-            string id = longer ? First("arms", "grin") : again ? "grin" : head ? Any(M.RecentPlay, "soft", "invite", "grin") : Any(M.RecentPlay, "jump", "spin", "puzzled", "invite");
-            M.RecentPlay = id;
-            Play(id, longer ? "嗯，抱一下。" : again ? "" : head ? Pick("嗯，舒服。", "橘子还在。", "呼噜。", "") : "");
+            if (settling != "")
+            {
+                RequestCompany();
+                Cancel();
+                Play(First("rub","doze"));
+                return;
+            }
+            if(NightOffDuty && !longer)
+            {
+                lastHands=Now;
+                Cancel();
+                Play(Any(Pose,"rub","droop","doze","snooze"));
+                return;
+            }
+            if (longer)
+            {
+                Cancel();
+                bool tired=M.Strain>=43;
+                Comfort(true);
+                Play("arms",Line(tired?"comfort":"arms"));
+                handlingPet = true;
+                return;
+            }
+            if (handlingPet && Now < Until)
+            {
+                pendingPet = orange ? 3 : head ? 1 : 2;
+                return;
+            }
+            PetResponse(head, Now-M.LastPat < 5,orange);
         }
 
         public void Do(string action)
         {
             if (action == "wake")
             {
-                Wake();
+                if(M.Sleeping || Away)Wake();
                 return;
             }
+            if(DeepSleep)return;
 
             if (action == "stop")
             {
@@ -669,11 +726,7 @@ namespace LuluLife
 
             if (action == "sleep" && !Timed)
             {
-                M.Sleeping = true;
-                Cancel();
-                NapLoop();
-                Dirty = true;
-                Log("蜷成一团，睡着了。");
+                EnterSleep("manual");
                 return;
             }
 
@@ -706,6 +759,11 @@ namespace LuluLife
                 Speak("点暂停就能歇一歇。");
                 return;
             }
+            if(action=="dream") { Settle("demo"); return; }
+            if(action=="trycone" || action=="trysulk" || action=="trytoys"){
+                if(!NightOffDuty)StartEpisode(action.Substring(3),true);
+                return;
+            }
 
             if (action == "event")
             {
@@ -732,17 +790,10 @@ namespace LuluLife
                 return;
             }
 
+            if (action.StartsWith("eat/")){Eat(action.Substring(4));return;}
             if (action == "feed")
             {
-                if (M.Food > 91 || Now - M.LastSnack < 20)
-                {
-                    Play(First("soft", "blink"), "肚子圆了，先给你留着。");
-                    return;
-                }
-
-                Launch(First(M.LastChoice, "melon", "ice", "yam"));
-                Bond(1);
-                Log("分享了一份小零食。");
+                Eat(M.Food<38?First("rice","yam"):First("ice","melon"));
                 return;
             }
 

@@ -1,98 +1,113 @@
 <p align="center">
-  <img src="docs/images/cover.png" alt="噜噜陪你 · 窗边的噜噜举着一只纸鹤，旁边放着薄荷绿的小电脑" width="100%">
+  <img src="docs/images/watercolor.png" alt="噜噜陪你 · LuluDay　头顶橘子的噜噜把甜筒藏在身后，脚边是纸船和小枕头。水彩封面插画。" width="100%">
 </p>
 
-<p align="center"><strong>你忙你的，桌角留给噜噜。</strong></p>
+<p align="center"><strong>你忙你的。偶尔低头，看看它在偷偷干什么。</strong></p>
 
 <p align="center">
-  Windows v1.5 · 111 段动作　｜　M 系列 Mac v1.1 · 43 段动作　｜　非官方同人
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.5</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.1 · M 系列</strong></a><br>
+  <sub>非官方同人桌宠　 /　 动画内置，可离线陪伴　 /　 无需账号</sub>
 </p>
 
-<p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>下载 Windows 版</strong></a>　·　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac 版（M 系列）</strong></a><br>
-  <a href="docs/day.mp4">看 35 秒演示</a> · <a href="docs/GUIDE.md">相处指南</a> · <a href="docs/DEVELOPMENT.md">AI 定制</a>
-</p>
+<h2><img src="docs/images/tangerine.png" alt="" width="44" align="absmiddle"> 在桌角养一只噜噜</h2>
 
-## 你没看它的时候　·　Windows v1.5
+早上，它揉揉眼睛，跟你说「早。我的橘子也醒了。」
 
-噜噜悄悄拿出一支甜筒。趁它还没吃到，点它一下试试。下次先别出声，看看它会怎么做。
+你忙着敲键盘，它会自己找玩具。积木倒了一地，它摊摊手，又去抱枕头。有时候，它也会闹点小脾气。明明还抱着胳膊，眼睛已经偷偷转回来，看你有没有发现。
+
+有时，你们一起放走了一艘纸船。过了几分钟，它忽然又说起那件小事。
+
+> 刚才那艘小船，大概已经到海边了。
+
+<p align="center"><sub>Windows v1.5 程序实拍　·　111 段动画　·　13 个奇遇</sub></p>
+
+<h2><img src="docs/images/cone.png" alt="" width="44" align="absmiddle"> 嘘，它以为你没看见</h2>
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/motion/own-cone-tap.gif" alt="噜噜发现你在看，连忙藏起甜筒"><br><strong>偷吃被发现</strong><br><sub>我手里什么也没有。</sub></td>
-    <td align="center" width="33%"><img src="docs/motion/own-sulk-tap.gif" alt="噜噜抱臂闹脾气，偷偷回头，最后张开手"><br><strong>偷偷看一眼</strong><br><sub>你也在看我呀。</sub></td>
-    <td align="center" width="33%"><img src="docs/motion/own-toys.gif" alt="噜噜自己叠积木，玩累了抱住枕头"><br><strong>自己玩一会儿</strong><br><sub>今天的塔又倒啦。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/own-cone-tap.gif" alt="噜噜四处张望，发现有人看，赶紧藏起甜筒" width="258"><br><strong>偷吃被抓包</strong><br><sub>「我就帮忙看看化了没有。」</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/own-sulk-tap.gif" alt="抱起胳膊闹脾气，偷偷看你，最后伸手要抱抱" width="258"><br><strong>还在生气吗？</strong><br><sub>「你也在偷偷看我呀。」</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/own-toys.gif" alt="自己翻口袋、搭积木，最后抱着小枕头" width="258"><br><strong>自己玩也很忙</strong><br><sub>塔倒了，先歇一会儿。</sub></td>
   </tr>
 </table>
 
-右键打开 **陪伴 → 自己的小日子**，白天可以直接试演。喜欢安静的话，在「偏好 → 性格与心情」把主动开口设为 0，它依然会自己玩。还有 13 个奇遇等你一起完成。
+试着在它举起甜筒时点一下。下次别出声，让它偷偷尝一口。想马上看两种结局，白天右键打开 **陪伴 → 自己的小日子**。
 
-**Windows 老用户请手动更新一次。** v1.0 和 v1.1 没有更新提示。先在旧版点「保存并退出」，再下载新版替换原程序，原来的便签和手帐会继续使用。v1.5 默认每 24 小时向 GitHub 检查一次正式版，发现更新会提醒你，由你决定是否下载。可在「偏好 → 检查更新」关闭。
-
-## 和噜噜一起过一天
-
-你敲键盘时，噜噜会搬出自己的小电脑。今天每完成两轮专注，它就折一只纸鹤，放进你们的手帐里。
+### 有些事，想和你一起做
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/motion/grin.gif" alt="噜噜歪头，睁着眼笑起来"><br><strong>再摸一下</strong><br><sub>忍不住笑了</sub></td>
-    <td align="center" width="33%"><img src="docs/motion/desk.gif" alt="噜噜坐下，打开薄荷绿的小电脑"><br><strong>一起开工</strong><br><sub>我也有小电脑</sub></td>
-    <td align="center" width="33%"><img src="docs/motion/focusbird.gif" alt="噜噜把一只蓝色纸鹤捧到面前"><br><strong>第二轮结束</strong><br><sub>这只纸鹤送给你</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/motion/peek.gif" alt="噜噜从绿色小门后探出头来"><br><strong>躲猫猫</strong><br><sub>找到我就点一下</sub></td>
-    <td align="center"><img src="docs/motion/melon.gif" alt="噜噜坐下捧起一片西瓜"><br><strong>分点零食</strong><br><sub>中间那口最甜</sub></td>
-    <td align="center"><img src="docs/motion/sleep.gif" alt="噜噜打个哈欠，歪倒在桌上睡着了"><br><strong>等你回来</strong><br><sub>先在这儿睡会儿</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/boat.gif" alt="捧着一艘浅蓝色的纸船" width="258"><br><strong>送小船出发</strong><br><sub>「小船，一路顺风。」</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/card.gif" alt="从背后拿出一封有爱心的信" width="258"><br><strong>给你写了封信</strong><br><sub>「收件人就是你，点这里签收。」</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/bubble.gif" alt="吹出一颗飞到鼻尖的泡泡" width="258"><br><strong>帮我戳一下</strong><br><sub>「泡泡要贴上来了，点我一下！」</sub></td>
   </tr>
 </table>
 
-动图取自程序实际播放的片段。桌面上背景透明，噜噜不会跟着鼠标转头。想安静一会儿，可以把「主动邀请」调到「偶尔」，或打开「安静模式」。
+它偶尔会主动说话。你坐得太久，它也跟着喊累。「再不动一动，我要长在凳子上了。」
 
-## 下载与启动
+等气泡出现，点一下噜噜，就能在 **奇遇册** 里点亮这次经历。要是正忙，没接过来的小船它会自己收好。它有 668 句本地台词。把「主动开口」调到 0，它照样可以在一旁玩。
 
-| 选择系统 | 怎么打开 |
+<h2><img src="docs/images/bed.png" alt="" width="44" align="absmiddle"> 说好陪你，眼皮先下班了</h2>
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/motion/sleep.gif" alt="把脑袋搁在手上睡着" width="258"><br><strong>午后趴一会儿</strong><br><sub>小睡八分钟。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/pillow.gif" alt="靠着小枕头入睡" width="258"><br><strong>今晚有枕头</strong><br><sub>小枕头有太阳的味道。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/droop.gif" alt="困得眼睛一合，站着打起瞌睡" width="258"><br><strong>站着也能睡着</strong><br><sub>「我醒了，眼睛还没醒。」</sub></td>
+  </tr>
+</table>
+
+夜里 **23:30 到次日 07:30**，把睡着的噜噜挪到桌角，它也不会醒。右键选「叫醒噜噜」，它可能陪一小会儿，又站着睡着了。你的作息不同，可以在 **偏好 → 作息与午睡** 里改。
+
+### 它会慢慢熟悉你的日子
+
+同一个时段，你来陪它几天，它可能会在那个点朝你挥手。你常喂苹果，它自己挑下午茶时也会更偏爱苹果。冰淇淋还是它的最爱。
+
+陪伴时段和投喂偏好只记在你的电脑上。你可以在 **偏好 → 自己的小日子** 里关掉记录，或单独清掉这些习惯。噜噜不会跟着鼠标转头，也不读取屏幕和键盘输入内容。
+
+## 下载与更新
+
+| 选你的电脑 | 第一次打开 |
 | --- | --- |
-| [Windows 64 位](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 双击 `LuluDay.exe`，需要 .NET Framework 4.8（微软的桌面运行环境）。 |
-| [Mac · M 系列芯片](https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip) | 需要 macOS 12 或以上版本。解压后，把 `LuluDay.app` 拖进「应用程序」再打开。 |
+| [Windows 64 位 · v1.5](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 下载后双击 `LuluDay.exe`。单文件约 320 MiB，需要 .NET Framework 4.8（微软桌面运行环境）。 |
+| [Mac M 系列 · v1.1](https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip) | macOS 12 及以上。解压后把应用拖进「应用程序」。[第一次打开 Mac 版](docs/MAC.md) |
 
-两个版本都内置动画，可以离线使用，无需播放器、源码或 AI 工具。Mac 目前保留 v1.1，尚无 Windows v1.5 的新日常与更新提醒。Windows 版未签名。Mac 版采用本地临时签名，未经 Apple 开发者身份签名或公证，首次打开可能被系统拦截。请核对[发行页](https://github.com/Thriphenakob/LuluDay/releases/latest)的校验值，参阅 [Mac 首次打开说明](docs/MAC.md)。
+**Windows 老朋友请手动更新一次。** v1.0 和 v1.1 没有更新提示。先在旧版点「保存并退出」，再用新程序替换旧程序。正式版沿用原来的便签、手帐和收藏。[备份与迁移](docs/GUIDE.md#迁移存档)
 
-- **轻点或长按**　空闲时摸摸头或戳戳肚皮，反应会随心情变化。按住约一秒再松手，给它一个拥抱。
-- **右键**　打开小屋。想先玩一下，选「陪伴 → 小剧场 → 躲猫猫」，等它躲到门后再点一下。
-- **拖动**　把它放到顺眼的位置。选「暂时藏起」后，Windows 在任务栏托盘找回，Mac 在屏幕顶部菜单栏点噜噜的小头像。
+从 Windows v1.5 起，默认每 24 小时向 GitHub 检查一次正式版本，只提醒，由你决定是否下载。可在「偏好 → 检查更新」里关闭。Mac 版保留 43 段动画，暂未加入这次的 Windows 新日常和更新提醒。
 
-## 试一轮五分钟的专注
+<sub>Windows 版未签名。Mac 版使用本地临时签名，未经 Apple 公证。请从原仓库下载并核对<a href="https://github.com/Thriphenakob/LuluDay/releases/latest">发行页校验值</a>。</sub>
 
-右键打开「专注」，写下要做的第一件小事。选 **5 分钟**，点「开始专注」。轻点噜噜就能看剩余时间。到点后它会邀你喝口水，等你亲自勾掉今天的第一张便签，还会捧来一朵花。
+## 要不要一起专注五分钟？
 
-<p align="center">
-  <img width="31%" src="docs/images/tasks.png" alt="便签页，可设置一次十分钟提醒">
-  <img width="31%" src="docs/images/focus.png" alt="专注页，可暂停、结束或标记任务完成">
-  <img width="31%" src="docs/images/act3.png" alt="陪伴页的小剧场，可点播躲猫猫等动作">
-</p>
+右键打开「专注」，写下手头最小的一件事，选 **5 分钟**。你开始工作，它也会搬出自己的小电脑。每完成两轮专注，手帐里就多一只纸鹤。
 
-**存档留在本机。** 昵称、便签和手帐以明文保存在本机，两个系统的存档格式各自独立。离席判断使用系统空闲时长，可在「偏好」关闭。换电脑前可按 [Windows 存档说明](docs/GUIDE.md#迁移存档)或 [Mac 存档说明](docs/MAC.md)备份。
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/motion/desk.gif" alt="小电脑前敲键盘" width="258"><br><strong>一起开工</strong><br><sub>你写你的，我敲我的。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/focusbird.gif" alt="捧起一只纸鹤" width="258"><br><strong>今天的第二轮</strong><br><sub>折一只纸鹤，夹进手帐。</sub></td>
+    <td align="center" width="33%"><img src="docs/motion/melon.gif" alt="捧着一块西瓜" width="258"><br><strong>休息一下</strong><br><sub>中间那口留给你。</sub></td>
+  </tr>
+</table>
+
+<p align="center"><a href="docs/day.mp4">看 35 秒演示</a>　 · 　<a href="docs/GUIDE.md">相处指南</a>　 · 　<a href="docs/DEVELOPMENT.md">开发指南</a></p>
 
 ## 让 AI 帮你优化和扩展自己的版本
 
-想让噜噜少打扰你，或者给它添加新功能？[下载源码](https://github.com/Thriphenakob/LuluDay/archive/refs/heads/main.zip)并解压，用你喜欢的 AI 编程助手打开包含 `Build.ps1` 的文件夹。可以先把下面这段话发给它。
+[下载源码](https://github.com/Thriphenakob/LuluDay/archive/refs/heads/main.zip)并解压。用你喜欢的 AI 编程助手打开包含 `Build.ps1` 的文件夹。可以从这个小改动开始。
 
-> 请先读 AGENTS.md。把「偶尔」模式改成每 20 到 30 分钟才主动邀请一次，再加一个 10 分钟的专注选项。保留原来的计时选项和安静模式。用独立测试存档验证，告诉我改了哪里，再给我可以双击的程序。
+> 请先读 AGENTS.md。希望噜噜白天多自己玩一会儿，晚上少来找我。保留原来的安静模式和深睡规则，使用独立测试存档验证，再给我可以双击的程序。
 
-在装有 FFmpeg（视频处理工具）的 Windows 开发环境中，打开 PowerShell（命令行工具）运行下面的命令。程序会生成在 `build\LuluDay.exe`。在 Mac 上请看 [Mac 构建指南](docs/MAC.md#自行构建)。
-
-```powershell
-.\Build.ps1 -Test
-```
-
-[开发指南](docs/DEVELOPMENT.md)介绍编译、测试、替换透明视频和重新导出动图的方法。查看 [Windows 动作清单](library.txt)或 [Mac 动作清单](macos/library-v1.1.txt)。
+自己编译请看 [Windows 开发指南](docs/DEVELOPMENT.md) 或 [Mac 构建指南](docs/MAC.md#自行构建)。可分别查看 [Windows 动作清单](library.txt) 和 [Mac 动作清单](macos/library-v1.1.txt)。
 
 ## 持续更新
 
-我们会陆续给噜噜添加新动作和新功能，让它在你专注、休息或回到桌前时，有更多和你打招呼的方式。
+后面还会给噜噜添新动作和新故事。想看它下一次偷偷干什么？[写张小纸条给我们](https://github.com/Thriphenakob/LuluDay/issues)。
 
-你最想看到噜噜做什么？欢迎在 [GitHub 上留言](https://github.com/Thriphenakob/LuluDay/issues)。每次更新的内容和新版程序都会放在[发行页](https://github.com/Thriphenakob/LuluDay/releases)。
+<sub>水豚噜噜非官方同人作品。仅程序代码使用 <a href="LICENSE">MIT 许可</a>，角色、视频和插画等另见<a href="ASSETS.md">素材及权利说明</a>。</sub>
 
----
-
-**本项目为水豚噜噜非官方同人作品。** 仅程序代码按 [MIT 许可](LICENSE)开源，允许修改和再分发代码，须保留许可声明。角色、视频、封面、动图和截图均不在这份许可内。详见[素材及权利说明](ASSETS.md)。
+<p align="center">
+  <img src="docs/images/wish.png" width="86" alt="一颗手绘的小星星"><br>
+  <strong>如果噜噜陪你度过了一个不错的下午，</strong><br>
+  送它一颗右上角的 <a href="https://github.com/Thriphenakob/LuluDay"><strong>Star</strong></a> 吧。
+</p>

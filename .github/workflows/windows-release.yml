@@ -1,0 +1,68 @@
+name: Prepare Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing draft tag, e.g. v1.5.0
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build a stable executable and test it with isolated saves
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid version' }
+          if (!(Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE) { throw 'FFmpeg installation failed' }
+          }
+          & .\Build.ps1 -Pack -Test
+          $bin = (Resolve-Path build/LuluDay.exe).Path
+          $t = [Reflection.Assembly]::LoadFile($bin).GetType('LuluLife.Distribution')
+          if ($t.GetField('IsPreview').GetValue($null)) { throw 'Preview build' }
+          if ('v' + $t.GetField('Current').GetValue($null).ToString() -cne $env:TAG) { throw 'Tag mismatch' }
+          $dir = Get-ChildItem build/tests -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          Get-Content "$dir/independent.txt","$dir/night.txt","$dir/daily.txt"
+          Get-FileHash -LiteralPath $bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-stable
+          path: build/LuluDay.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+  draft:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-stable
+      - name: Verify Mac compatibility package and attach both files to the unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh release view "$TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" == "$GITHUB_SHA" ]]
+          gh release download v1.1.0 -p LuluDay-macOS-arm64.zip
+          echo '21f7f25348fa2beb930b1b581a0347739c743bb916061c755a1cea022c63c288  LuluDay-macOS-arm64.zip' | sha256sum -c -
+          sha256sum LuluDay.exe LuluDay-macOS-arm64.zip | tee SHA256SUMS.txt
+          gh release upload "$TAG" LuluDay.exe LuluDay-macOS-arm64.zip SHA256SUMS.txt --clobber
+          gh release view "$TAG" --json assets --jq '.assets[] | [.name,.size,.digest]'

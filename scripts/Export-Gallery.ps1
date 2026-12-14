@@ -15,6 +15,11 @@ try {
         'own-cone-tap' = 'FFEDD9'
         'own-sulk-tap' = 'E3EEE8'
         'own-toys' = 'E4EBF9'
+        pillow    = 'E5EAF8'
+        droop     = 'E5F0E6'
+        boat      = 'DFEFEA'
+        card      = 'FFE9E5'
+        bubble    = 'E4EDFC'
     }
     $names = @($shots.Keys)
     $poster = @{'own-cone-tap'=156; 'own-sulk-tap'=260; 'own-toys'=149}

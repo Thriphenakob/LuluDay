@@ -11,6 +11,7 @@
 *.user
 *.suo
 *.json
+!docs/mac-latest.json
 .env
 .env.*
 *.key

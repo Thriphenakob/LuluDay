@@ -144,6 +144,7 @@ namespace LuluLife
             UseLayoutRounding = true;
             Topmost = true;
             Title = "噜噜陪你";
+            Closed += (s,e) => StopGuide();
             Deactivated += (s, e) =>
             {
                 if (IsVisible)
@@ -158,6 +159,7 @@ namespace LuluLife
 
         public void Go(int p)
         {
+            StopGuide();
             if(p!=10)confirmForget=false;
             if (input != null)
                 draft = input.Text;
@@ -345,6 +347,7 @@ namespace LuluLife
             };
             var root = new StackPanel();
             card.Child = root;
+            if(page==16){MakeGuide(root);return card;}
             var header = UI.Box("FFE5AA", 16);
             header.Margin = new Thickness(3, 1, 3, 8);
             header.Padding = new Thickness(7, 7, 8, 8);
@@ -373,6 +376,7 @@ namespace LuluLife
             close.HorizontalAlignment = HorizontalAlignment.Right;
             close.VerticalAlignment = VerticalAlignment.Top;
             grid.Children.Add(close);
+            grid.Children.Add(GuideLink());
             var nav = Row(5);
             root.Children.Add(nav);
             for (int j = 0; j < 5; j++)

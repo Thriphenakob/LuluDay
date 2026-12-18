@@ -45,7 +45,7 @@ for(const row of rows){
   const [id,label,kind,thumb,a,b,cue,extra]=row.split('|');
   if(!/^[a-z][a-z0-9_-]*$/.test(id)||Object.hasOwn(library,id))throw Error('Invalid clip '+id);
   const source=id==='sleep'?'sleep-v11':id;
-  const decoded=ffmpeg(['-vcodec','libvpx-vp9','-i','clips/'+source+'.webm','-an','-vf','format=rgba,'+filter(id,extra),'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgra','-']);
+  const decoded=ffmpeg(['-vcodec','libvpx-vp9','-i','assets/clips/'+source+'.webm','-an','-vf','format=rgba,'+filter(id,extra),'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgra','-']);
   const count=decoded.length/frame;
   if(!Number.isInteger(count)||count<12||[thumb,a,b,cue].some(x=>!/^\d+$/.test(x)||+x>=count)||+a>+b)throw Error(id+' invalid index');
   header(str(row));header(u32(count));
@@ -87,9 +87,9 @@ function chunk(type,payload){
 }
 const chunks=[];
 for(const [type,size] of Object.entries({icp4:16,icp5:32,icp6:64,ic07:128,ic08:256,ic09:512,ic10:1024,ic11:32,ic12:64,ic13:256,ic14:512})){
-  const png=ffmpeg(['-vcodec','libvpx-vp9','-i','clips/wave.webm','-vf',"select='eq(n,44)',format=rgba,scale="+size+':'+size+':flags=lanczos','-frames:v','1','-c:v','png','-f','image2pipe','-']);
+  const png=ffmpeg(['-vcodec','libvpx-vp9','-i','assets/clips/wave.webm','-vf',"select='eq(n,44)',format=rgba,scale="+size+':'+size+':flags=lanczos','-frames:v','1','-c:v','png','-f','image2pipe','-']);
   chunks.push(chunk(type,png));
 }
 fs.writeFileSync(path.join(output,'LuluDay.icns'),chunk('icns',Buffer.concat(chunks)));
 fs.copyFileSync('LICENSE',path.join(output,'LICENSE'));
-fs.copyFileSync('ASSETS.md',path.join(output,'ASSETS.md'));
+fs.copyFileSync('docs/ASSETS.md',path.join(output,'ASSETS.md'));

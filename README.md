@@ -5,11 +5,24 @@
 <p align="center"><strong>你忙你的。偶尔低头，看看它在偷偷干什么。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.6</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.1 · M 系列</strong></a><br>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.6.1</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.1 · M 系列</strong></a><br>
   <sub>非官方同人桌宠　 /　 动画内置，可离线陪伴　 /　 无需账号</sub>
 </p>
 
-<h2><img src="docs/images/tangerine.png" alt="" width="44" align="absmiddle"> v1.6 · 噗，谁把球滚到了我手边？</h2>
+### v1.6.1 · 小手该牵哪里？跟着噜噜试一遍
+
+右键噜噜，点小屋右上方的 **「相处手册」**。18 个动画教程会演给你看，哪里要按住，什么时候松手，哪一招只要等在原地就好。
+
+<p align="center">
+  <img src="docs/images/guide-entry.png" width="36%" alt="在小屋右上角打开相处手册">
+  <img src="docs/motion/guide.gif" width="41%" alt="相处手册演示牵手、抱指针、玩球与投喂">
+</p>
+
+试试「亲近噜噜 → 牵手」。动画可以暂停、重播。点 **去牵手**，桌面上的小手会亮起金色小圈，按住它，慢慢走。
+
+[查看本次更新](https://github.com/Thriphenakob/LuluDay/releases/tag/v1.6.1)　·　[打开图文指南](docs/GUIDE.md#相处手册)
+
+<h2><img src="docs/images/tangerine.png" alt="" width="44" align="absmiddle"> 噗，谁把球滚到了我手边？</h2>
 
 有时你没去找噜噜，它倒先把薄荷球推过来了。拖着球绕个弯，往它怀里轻轻一抛。要是你正忙，它也会自己玩一会儿，把球收好。
 
@@ -26,7 +39,7 @@
 
 **修好了玩球时卡在屏幕底部的问题。** 现在可以把噜噜从任务栏边抱回桌面，轻轻放下，就在新高度继续玩。还可以打开「自动陪工」，让它在你工作时也拿出小电脑。识别默认关闭，只在本机判断。
 
-[看这次更新了什么](https://github.com/Thriphenakob/LuluDay/releases/tag/v1.6.0)　·　[学会牵手、投喂和收起玩具](docs/GUIDE.md#桌面百宝箱)
+[回看 v1.6.0 的新玩法](https://github.com/Thriphenakob/LuluDay/releases/tag/v1.6.0)　·　[学会牵手、投喂和收起玩具](docs/GUIDE.md#桌面百宝箱)
 
 <h2><img src="docs/images/tangerine.png" alt="" width="44" align="absmiddle"> 在桌角养一只噜噜</h2>
 
@@ -88,10 +101,10 @@
 
 | 选你的电脑 | 第一次打开 |
 | --- | --- |
-| [Windows 64 位 · v1.6](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 下载后双击 `LuluDay.exe`。单文件约 323 MiB，需要 .NET Framework 4.8（微软桌面运行环境）。 |
+| [Windows 64 位 · v1.6.1](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 下载后双击 `LuluDay.exe`。单文件约 323 MiB，需要 .NET Framework 4.8（微软桌面运行环境）。 |
 | [Mac M 系列 · v1.1](https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip) | macOS 12 及以上。解压后把应用拖进「应用程序」。[第一次打开 Mac 版](docs/MAC.md) |
 
-**已经在用 Windows v1.5？** 右键噜噜，打开「偏好 → 检查更新 → 立即检查」。也可以等噜噜用气泡提醒你。v1.0、v1.1 和本地互动预览版请用上面的链接手动下载。更新前先点「保存并退出」，再用新程序替换旧程序。正式版沿用原来的便签、手帐和收藏。[备份与迁移](docs/GUIDE.md#迁移存档)
+**已经在用 Windows v1.5 或 v1.6.0？** 右键噜噜，打开「偏好 → 检查更新 → 立即检查」。也可以等噜噜用气泡提醒你。v1.0、v1.1 和本地互动预览版请用上面的链接手动下载。更新前先点「保存并退出」，再用新程序替换旧程序。正式版沿用原来的便签、手帐和收藏。[备份与迁移](docs/GUIDE.md#迁移存档)
 
 从 Windows v1.5 起，默认每 24 小时向 GitHub 检查一次正式版本，只提醒，由你决定是否下载。可在「偏好 → 检查更新」里关闭。Mac 版保留 43 段动画，本次桌面互动和更新提醒仅适用于 Windows。
 
@@ -117,13 +130,13 @@
 
 > 请先读 AGENTS.md。希望噜噜白天多自己玩一会儿，晚上少来找我。保留原来的安静模式和深睡规则，使用独立测试存档验证，再给我可以双击的程序。
 
-自己编译请看 [Windows 开发指南](docs/DEVELOPMENT.md) 或 [Mac 构建指南](docs/MAC.md#自行构建)。可分别查看 [Windows 动作清单](library.txt) 和 [Mac 动作清单](macos/library-v1.1.txt)。
+自己编译请看 [Windows 开发指南](docs/DEVELOPMENT.md) 或 [Mac 构建指南](docs/MAC.md#自行构建)。可分别查看 [Windows 动作清单](assets/library.txt) 和 [Mac 动作清单](macos/library-v1.1.txt)。
 
 ## 持续更新
 
 后面还会给噜噜添新动作和新故事。想看它下一次偷偷干什么？[写张小纸条给我们](https://github.com/Thriphenakob/LuluDay/issues)。
 
-<sub>水豚噜噜非官方同人作品。仅程序代码使用 <a href="LICENSE">MIT 许可</a>，角色、视频和插画等另见<a href="ASSETS.md">素材及权利说明</a>。</sub>
+<sub>水豚噜噜非官方同人作品。仅程序代码使用 <a href="LICENSE">MIT 许可</a>，角色、视频和插画等另见<a href="docs/ASSETS.md">素材及权利说明</a>。</sub>
 
 <p align="center">
   <img src="docs/images/wish.png" width="86" alt="一颗手绘的小星星"><br>

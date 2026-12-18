@@ -44,7 +44,7 @@ class Pack
 
     static void Main()
     {
-        var lines = File.ReadAllLines("library.txt").Where(l => l.Trim().Length > 0 && !l.StartsWith("#")).ToArray();
+        var lines = File.ReadAllLines("assets/library.txt").Where(l => l.Trim().Length > 0 && !l.StartsWith("#")).ToArray();
         var names = new HashSet<string>();
         using (var wr = new BinaryWriter(File.Create("build/video.pack.tmp")))
         {
@@ -58,7 +58,7 @@ class Pack
                     throw new InvalidDataException("Invalid action in library.txt: " + id);
                 if (!names.Add(id))
                     throw new Exception("duplicate " + id);
-                string path = "clips/" + id + ".webm";
+                string path = "assets/clips/" + id + ".webm";
                 if (!File.Exists(path))
                     throw new FileNotFoundException(path);
                 var filter = "scale=224:224:flags=lanczos,crop=192:208:16:0";

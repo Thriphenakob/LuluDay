@@ -43,7 +43,7 @@ namespace LuluLife
     public static class Store
     {
         public static readonly string Root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        public static readonly string Folder = Path.Combine(Root, Distribution.IsPreview ? "LuluLife-16-PlayPreview" : "LuluLife");
+        public static readonly string Folder = Path.Combine(Root, Distribution.IsPreview ? "LuluLife-16-GuidePreview" : "LuluLife");
         public static string FileName = Path.Combine(Folder, "companion.json");
         static JavaScriptSerializer json = new JavaScriptSerializer();
         internal static List<string> Candidates(string path,string root,bool preview)
@@ -55,7 +55,7 @@ namespace LuluLife
             };
             if (!File.Exists(path) && !File.Exists(path + ".bak"))
             {
-                var folders=preview ? new[]{"LuluLife-15-DragFixPreview","LuluLife-15-StepPreview","LuluLife-15-HandPreview","LuluLife-15-VisitPreview","LuluLife-15-PocketPreview","LuluLife-15-HomePreview","LuluLife-15-PlayDemo","LuluLife-15-Preview","LuluLife-14-Preview","LuluLife-13-Preview","LuluLife","LuluLife-NightPreview"} : new[]{"LuluLife-16-PlayPreview","LuluLife-15-DragFixPreview","LuluLife-15-StepPreview","LuluLife-16-Preview","LuluLife-15-Preview","LuluLife-14-Preview","LuluLife-13-Preview","LuluLife-NightPreview"};
+                var folders=preview ? new[]{"LuluLife-16-PlayPreview","LuluLife-15-DragFixPreview","LuluLife-15-StepPreview","LuluLife-15-HandPreview","LuluLife-15-VisitPreview","LuluLife-15-PocketPreview","LuluLife-15-HomePreview","LuluLife-15-PlayDemo","LuluLife-15-Preview","LuluLife-14-Preview","LuluLife-13-Preview","LuluLife","LuluLife-NightPreview"} : new[]{"LuluLife-16-GuidePreview","LuluLife-16-PlayPreview","LuluLife-15-DragFixPreview","LuluLife-15-StepPreview","LuluLife-16-Preview","LuluLife-15-Preview","LuluLife-14-Preview","LuluLife-13-Preview","LuluLife-NightPreview"};
                 var candidates=folders.SelectMany(dir=>new[]{Path.Combine(root,dir,"companion.json"),Path.Combine(root,dir,"companion.json.bak")});
                 paths.AddRange(candidates.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc));
                 paths.Add(Path.Combine(root,"LuluLife","days.json"));

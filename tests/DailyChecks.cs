@@ -19,12 +19,13 @@ namespace LuluLife
         static void VerifyDaily(Art art,double t,string path)
         {
             var start=n;
-            string next=Distribution.ParseRelease(SampleRelease("v1.6.1",false,"LuluDay.exe"));
+            string current="v"+Distribution.Current;
+            string next=Distribution.ParseRelease(SampleRelease("v1.6.2",false,"LuluDay.exe"));
             Check(Distribution.Newer(next,false)&&Distribution.Newer(next,true),"recognise new release");
-            Check(!Distribution.Newer("v1.5.0",true)&&!Distribution.Newer("v1.6.0",false),"no stale or same-version prompt");
+            Check(!Distribution.Newer("v1.5.0",true)&&!Distribution.Newer("v1.6.0",false)&&!Distribution.Newer(current,false),"no stale or same-version prompt");
             Check(System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3)==Distribution.Current.ToString() ||
                   System.Reflection.Assembly.GetExecutingAssembly().GetName().Name=="Bench","file and update versions agree");
-            Check(!Distribution.Newer("v1.1.0",true)&&!Distribution.Newer("v1.5.0",false)&&Distribution.Newer("v1.6.0",true),"version rules");
+            Check(!Distribution.Newer("v1.1.0",true)&&!Distribution.Newer("v1.5.0",false)&&Distribution.Newer(current,true),"version rules");
             Check(Distribution.Newer("v1.10.0",false)&&Distribution.Newer("v2.0.0",false),"compare numerically");
             Check(Distribution.ParseRelease(SampleRelease("v1.5.0",false,"LuluDay-macOS-arm64.zip"))=="","ignore other platform");
             foreach(string invalid in new[]{"v1.2.0-test","v2.0","v1.3.0/../unknown","v3.0.0?x=2","x","v-1.2.0"}){
@@ -51,7 +52,7 @@ namespace LuluLife
             l.Defer(false);l.Now+=3600;Check(!l.NotifyUpgrade(),"remind later");
             l.Now+=86400;Check(l.NotifyUpgrade(),"remind tomorrow");l.Defer(true);
             l.Now+=2*86400;Check(!l.NotifyUpgrade(),"skip persists");
-            l.GotRelease("v1.6.2");Check(l.NotifyUpgrade(),"notify after skipped tag");
+            l.GotRelease("v1.6.3");Check(l.NotifyUpgrade(),"notify after skipped tag");
 
             string root=Path.Combine(path,"simulated-profiles");
             string file=Path.Combine(root,"LuluLife","companion.json"),preview=Path.Combine(root,"LuluLife-15-Preview","companion.json");
@@ -69,6 +70,11 @@ namespace LuluLife
             File.SetLastWriteTimeUtc(trial,DateTime.UtcNow.AddSeconds(20));
             Check(Store.Read(Store.Candidates(file,root,false)).Nick=="阿青","newer interactive trial does not replace stable profile");
             Check(Store.Read(Store.Candidates(Path.Combine(root,"fresh-save.json"),root,false)).Outfit==5,"first install can inherit trial");
+            string manual=Path.Combine(root,"LuluLife-16-GuidePreview","companion.json");
+            Store.Save(manual,new Memory{Nick="教程",Outfit=3});
+            File.SetLastWriteTimeUtc(manual,DateTime.UtcNow.AddSeconds(35));
+            Check(Store.Read(Store.Candidates(file,root,false)).Nick=="阿青","preserve prior official progress over newer guide preview");
+            Check(Store.Read(Store.Candidates(Path.Combine(root,"fresh-save.json"),root,false)).Nick=="教程","first install may read guide preview");
             string night=Path.Combine(root,"LuluLife-NightPreview","companion.json");
             Store.Save(night,new Memory{Nick="最新"});File.SetLastWriteTimeUtc(night,DateTime.UtcNow.AddMinutes(1));
             Check(Store.Read(Store.Candidates(Path.Combine(root,"fresh-copy.json"),root,true)).Nick=="最新","most recent profile");

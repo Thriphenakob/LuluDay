@@ -162,6 +162,7 @@ namespace LuluLife {
        L.Play("wave");nextGreet=L.Now+35;
     }
     void StartGrab(){
+       ClearGesture();
        if(VisitActive||passing)FinishMoment(false);
        flying=false;
        if(!body.CaptureMouse())return;

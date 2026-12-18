@@ -75,4 +75,4 @@ ditto -x -k build/mac/LuluDay-macOS-arm64.zip "$result"
 | [小屋页面](../macos/ui/home.html) | 由系统 WebKit（网页显示组件）加载应用内界面。 |
 | [assets.cjs](../macos/assets.cjs) | 读取 [Mac v1.1 动作清单](../macos/library-v1.1.txt)和透明视频，生成帧包、缩略图及图标。 |
 
-Windows 和 Mac 共用部分动作素材，行为代码与动作清单分开维护。Mac 的睡姿使用 `clips/sleep-v11.webm`。改动共用素材时请同时检查两边的裁切、缩略帧和互动时间。发布衍生作品前请阅读[代码许可和角色素材说明](../ASSETS.md)。
+Windows 和 Mac 共用部分动作素材，行为代码与动作清单分开维护。Mac 的睡姿使用 `assets/clips/sleep-v11.webm`。改动共用素材时请同时检查两边的裁切、缩略帧和互动时间。发布衍生作品前请阅读[代码许可和角色素材说明](ASSETS.md)。

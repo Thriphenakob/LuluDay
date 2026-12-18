@@ -22,9 +22,9 @@ namespace LuluLife
         public const string Repo = "https://github.com/Thriphenakob/LuluDay";
         public const string Latest = "https://api.github.com/repos/Thriphenakob/LuluDay/releases/latest";
         public const string Asset = "LuluDay.exe";
-        public static readonly Version Current = new Version(1,6,0);
-        public static string Label {get{return "v"+Current+(IsPreview?" 自在互动预览":"");}}
-        public static string Gate {get{return IsPreview?@"Local\LuluLife-16-PlayPreview":@"Local\LuluLife-Capybara-4";}}
+        public static readonly Version Current = new Version(1,6,1);
+        public static string Label {get{return "v"+Current+(IsPreview?" 相处手册预览":"");}}
+        public static string Gate {get{return IsPreview?@"Local\LuluLife-16-GuidePreview":@"Local\LuluLife-Capybara-4";}}
         public static Version ParseTag(string tag)
         {
             if(tag==null||!Regex.IsMatch(tag,@"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z"))return null;

@@ -21,12 +21,12 @@ try {
     $out = [IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot 'build')).FullName
 
     # Reuse the packed frames when only C# behaviour or UI code has changed.
-    $inputs = @('Pack.cs', 'library.txt') + @(
-        foreach ($item in Get-Content -LiteralPath 'library.txt' -Encoding UTF8) {
+    $inputs = @('scripts/Pack.cs', 'assets/library.txt') + @(
+        foreach ($item in Get-Content -LiteralPath 'assets/library.txt' -Encoding UTF8) {
             if ([string]::IsNullOrWhiteSpace($item) -or $item.StartsWith('#')) { continue }
             $id = ($item.Trim() -split '\|')[0]
             if ($id -cnotmatch '^[a-z][a-z0-9_-]*$') { throw "Invalid clip name: $id" }
-            "clips/$id.webm"
+            "assets/clips/$id.webm"
         }
     )
     $fingerprint = (Get-FileHash -LiteralPath $inputs -Algorithm SHA256).Hash -join ','
@@ -37,11 +37,11 @@ try {
         if (!(& $ffmpeg -hide_banner -decoders 2>&1 | Select-String 'libvpx-vp9')) {
             throw 'FFmpeg needs the libvpx-vp9 decoder for transparent video.'
         }
-        & $compiler @options /out:build\Pack.exe Pack.cs
-        if ($LASTEXITCODE -ne 0) { throw 'Could not compile Pack.cs' }
+        & $compiler @options /out:build\Pack.exe scripts\Pack.cs
+        if ($LASTEXITCODE -ne 0) { throw 'Could not compile scripts/Pack.cs' }
         & '.\build\Pack.exe'
         if ($LASTEXITCODE -ne 0) { throw 'Could not pack the video library' }
-        & $ffmpeg -nostdin -loglevel error -y -vcodec libvpx-vp9 -i clips/wave.webm -vf "select='eq(n,44)',format=rgba,scale=128:128" -vframes 1 -vcodec png build/lulu.tmp.ico
+        & $ffmpeg -nostdin -loglevel error -y -vcodec libvpx-vp9 -i assets/clips/wave.webm -vf "select='eq(n,44)',format=rgba,scale=128:128" -vframes 1 -vcodec png build/lulu.tmp.ico
         if ($LASTEXITCODE -ne 0 -or (Get-Item 'build/lulu.tmp.ico').Length -lt 100) {
             throw 'Could not extract the icon from wave.webm'
         }
@@ -53,16 +53,16 @@ try {
     $common = $options + @($refs) + @(
         '/reference:System.Xaml.dll', '/reference:System.Web.Extensions.dll',
         '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll',
-        '/resource:build\video.pack,video.pack', '/resource:LICENSE,LICENSE', '/resource:dialogue.txt,dialogue.txt'
+        '/resource:build\video.pack,video.pack', '/resource:LICENSE,LICENSE', '/resource:assets\dialogue.txt,dialogue.txt'
     )
     if ($Preview) { $common += '/define:PREVIEW' }
-    $files = @('Life.cs','Together.cs','Art.cs','Desktop.cs','Panel.cs','Checks.cs','Rhythm.cs','Daily.cs','Updates.cs','DailyPanel.cs','DailyChecks.cs','Moments.cs','MomentIndex.cs','MomentChecks.cs','OwnLife.cs','OwnChecks.cs')
-    $shared=Join-Path $PSScriptRoot 'kernel'
-    $files+=@('Mind.cs','Court.cs','Games.cs','Feedback.cs','Paint.cs') | ForEach-Object { Join-Path $shared $_ }
-    $files+=@('PlayDeck.cs','PlayBridge.cs','PlayTests.cs','House.cs','Dressing.cs','SuiteTests.cs','Pocket.cs','Pajamas.cs','PocketChecks.cs','PointerVisit.cs','VisitPanel.cs','VisitChecks.cs','Cuddle.cs','HandWalk.cs','Delivery.cs','HandTests.cs')
-    $common+=@('/resource:Stage.xaml,Stage.xaml','/resource:cloth.bin,cloth.bin','/resource:cap.bin,cap.bin','/resource:cuff.png,cuff.png')
+    # Include the offline self-checks in the standalone app. Bench has a separate entry point.
+    $files = @(Get-ChildItem -LiteralPath 'src','src/kernel','tests' -File -Filter '*.cs' |
+        Where-Object { $_.Name -ne 'Bench.cs' } | Sort-Object FullName | Select-Object -ExpandProperty FullName)
+    $common += @('/resource:src\Stage.xaml,Stage.xaml', '/resource:assets\cloth.bin,cloth.bin',
+        '/resource:assets\cap.bin,cap.bin', '/resource:assets\cuff.png,cuff.png')
     if($Bench) {
-        & $compiler @common /define:DRAGBENCH /target:exe /main:LuluLife.Bench /out:build\Bench.exe @files Bench.cs Reel.cs
+        & $compiler @common /define:DRAGBENCH /target:exe /main:LuluLife.Bench /out:build\Bench.exe @files tests\Bench.cs scripts\Reel.cs
         if($LASTEXITCODE -ne 0){throw 'Benchmark build failed'}
         & .\build\Bench.exe
         if($LASTEXITCODE -ne 0){throw 'Benchmark failed'}
@@ -71,7 +71,7 @@ try {
     & $compiler @common /target:winexe /out:build\LuluDay.exe /win32icon:build\lulu.ico @files
     if ($LASTEXITCODE -ne 0) { throw 'App build failed. Close any running copy of build\LuluDay.exe.' }
     if ($Demo) {
-        & $compiler @common /target:exe /main:LuluLife.Demo /out:build\Show.exe @files Demo.cs
+        & $compiler @common /target:exe /main:LuluLife.Demo /out:build\Show.exe @files scripts\Demo.cs
         if ($LASTEXITCODE -ne 0) { throw 'Preview build failed' }
     }
 

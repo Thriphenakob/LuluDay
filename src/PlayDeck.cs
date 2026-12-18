@@ -238,6 +238,7 @@ namespace LuluLife {
        winX=winY=int.MinValue;
     }
     public void StartPlay(bool invited=false,int initial=0){
+       ClearGesture();
        if(VisitActive||passing)FinishMoment(false);
        if(initial==5&&L.AvailableForPlay&&(M.Food>=94||L.Now-M.LastSnack<20)){L.Eat("rice");if(!L.PlayVoice)L.SpeechEnd=0;Draw();return;}
        if(stroll.Active)EndHand(true);

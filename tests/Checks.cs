@@ -124,7 +124,7 @@ namespace LuluLife
             Store.FileName = Path.Combine(folder, "test.json");
             Check(PanelWindow.CodeLicense().Contains("MIT License"), "embedded source license");
             var art = new Art();
-            DragChecks(art,folder);PlayChecks(art,folder);SuiteChecks(art,folder);PocketChecks(art,folder);VisitChecks(art,folder);HandTests(art,folder);
+            GuideChecks(folder);DragChecks(art,folder);PlayChecks(art,folder);SuiteChecks(art,folder);PocketChecks(art,folder);VisitChecks(art,folder);HandTests(art,folder);
             // Run the simulated day from local noon, independent of midnight on the test machine.
             double t = (DateTime.Today.AddHours(12).ToUniversalTime() - Life.Epoch).TotalSeconds;
             Func<Life> create = () => new Life(new Memory(), art, t, 3145);

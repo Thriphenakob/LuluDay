@@ -11,11 +11,11 @@ using System.Diagnostics;
 using System.Windows.Interop;
 using System.Runtime.InteropServices;
 
-[assembly: System.Reflection.AssemblyTitle("噜噜陪你 · 1.6")]
+[assembly: System.Reflection.AssemblyTitle("噜噜陪你 · 1.6.1")]
 [assembly: System.Reflection.AssemblyProduct("LuluDay")]
 [assembly: System.Reflection.AssemblyDescription("非官方同人桌宠 · 仅程序代码采用 MIT 许可")]
-[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.6.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.6.1.0")]
 
 namespace LuluLife
 {
@@ -63,6 +63,8 @@ namespace LuluLife
                 EventWaitHandle old;
                 string other = Distribution.IsPreview ? @"Local\LuluLife-Capybara-4" : @"Local\LuluLife-15-Preview";
                 if (EventWaitHandle.TryOpenExisting(other,out old) ||
+                    (!Distribution.IsPreview && EventWaitHandle.TryOpenExisting(@"Local\LuluLife-16-GuidePreview",out old)) ||
+                    EventWaitHandle.TryOpenExisting(@"Local\LuluLife-16-PlayPreview",out old) ||
                     EventWaitHandle.TryOpenExisting(@"Local\LuluLife-15-DragFixPreview",out old) ||
                     EventWaitHandle.TryOpenExisting(@"Local\LuluLife-15-StepPreview",out old) ||
                     EventWaitHandle.TryOpenExisting(@"Local\LuluLife-16-Preview",out old) ||
@@ -409,6 +411,7 @@ namespace LuluLife
                 Menu();
             });
             ctx.Items.Add("百宝箱",null,(s,e)=>{Restore();if(panel==null)Menu(13);else panel.Go(13);});
+            ctx.Items.Add("相处手册",null,(s,e)=>{Restore();if(panel==null)Menu(16);else panel.Go(16);});
             ctx.Items.Add("衣橱",null,(s,e)=>{Restore();if(panel==null)Menu(11);else panel.Go(11);});
             ctx.Items.Add("记一张便签", null, (s, e) =>
             {
@@ -462,6 +465,7 @@ namespace LuluLife
 
         public void Tuck()
         {
+            ClearGesture();
             if(stroll.Active)EndHand(true);
             if(VisitActive||passing)FinishMoment(false);
             if(gameWindow!=null)gameWindow.Close();
@@ -495,6 +499,7 @@ namespace LuluLife
 
         public void Menu(int page = 0)
         {
+            ClearGesture();
             if(stroll.Active)EndHand(true);
             if(VisitActive||passing)FinishMoment(false);
             if(gameWindow!=null)gameWindow.Close();
@@ -797,6 +802,7 @@ namespace LuluLife
             }
             bool paused = held || flying || panel != null || !IsVisible;
             L.Tick(t,paused||VisitActive);
+            GestureTick(t);
             ObserveVisits(t,paused);
             if(VisitActive){Draw();return;}
             UpdateTick(paused);

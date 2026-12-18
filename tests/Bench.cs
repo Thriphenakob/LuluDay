@@ -9,6 +9,30 @@ using System.Windows.Media.Imaging;
 namespace LuluLife {
 public partial class Desktop {
    bool isolatedHost;
+   internal void GuideHostCheck(){
+      isolatedHost=testing=true;Topmost=false;M.DailyRhythm=false;M.Sleeping=false;M.Rest=85;M.Food=35;M.Strain=2;
+      M.HandWalk=true;M.ThrowEnabled=true;M.Zoom=1;M.Mode="";M.Quiet=false;
+      L.Away=false;L.Cancel();L.Play("blink");
+      bounds=new Rect(-22000,-22000,1600,900);x=-21300;y=-21200;AdjustSize();
+      var p=new PanelWindow(this){Topmost=false,ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual};
+      p.Go(16);p.Show();p.ProbePlayer();
+      if(markEnd<=0||gestureMark.Visibility!=Visibility.Visible||Math.Abs(System.Windows.Controls.Canvas.GetLeft(gestureMark)+46-Width/2-47*size/192)>1)
+         throw new Exception("desktop hand mark unavailable");
+      GestureTick(markEnd+.1);
+      if(gestureMark.Visibility==Visibility.Visible)throw new Exception("mark timeout");
+      for(int i=0;i<18;i++){
+         L.Cancel();L.Play("blink");M.Food=35;M.Rest=85;
+         var entry=new PanelWindow(this);entry.ProbeAction(i);
+         if(i<4){if(markEnd<=0)throw new Exception("marker "+i);ClearGesture();}
+         else if(i<8){if(practice!=i-3)throw new Exception("pointer "+i);FinishMoment(false);}
+         else if(i<14){
+            if(gameWindow==null||playLife.C.Toy!=i-8)throw new Exception("toy "+i);
+            gameWindow.Close();
+         }
+         else entry.Close();
+      }
+      Console.WriteLine("All 18 action routes, marker placement and timeout passed");Close();
+   }
    internal void TestGameHost(){
       isolatedHost=testing=true;Topmost=false;M.DailyRhythm=false;M.Sleeping=false;M.Rest=84;M.Strain=5;
       L.Away=false;L.Cancel();L.Play("blink");M.Zoom=1;M.Mode="";
@@ -50,11 +74,63 @@ public partial class Desktop {
       timer.Start();Dispatcher.PushFrame(frame);Close();
    }
 }
+public partial class PanelWindow {
+   internal void ProbeAction(int i){
+       ChooseLesson(i);TryLesson();
+       if(i>=14&&page!=new[]{11,12,6,7}[i-14])throw new Exception("destination "+i);
+   }
+   internal void ProbePlayer(){
+       var loop=new DispatcherFrame();int step=0;double frozen=0;
+       Exception fail=null;
+       var check=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(520)};
+       check.Tick+=(s,e)=>{
+          try{
+             if(IsActive||Left>-1000)throw new Exception("guide is not offscreen");
+             if(step==0){
+                if(stage.Time<=.1||!guideTimer.IsEnabled)throw new Exception("player didn't start");
+                frozen=stage.Time;PauseGuide(true);
+             }else if(step==1){
+                if(stage.Time!=frozen||guideTimer.IsEnabled)throw new Exception("pause failed");
+                PauseGuide(false);
+             }else if(step==2){
+                if(stage.Time<=frozen)throw new Exception("resume failed");ChooseLesson(8);
+             }else if(step==3){
+                if(stage.Time<=.1||lesson!=8)throw new Exception("switch failed");
+                var older=guideTimer;Go(0);
+                if(older.IsEnabled||stage!=null)throw new Exception("timer leaked");
+                ChooseLesson(0);
+             }else{
+                Console.WriteLine("Offscreen playback initial time="+frozen+" restarted="+stage.Time+" width="+stage.ActualWidth+" height="+stage.ActualHeight);
+                if(stage.Time<=.1)throw new Exception("page return");
+                TryLesson();if(guideTimer!=null)throw new Exception("timer after close");
+                check.Stop();loop.Continue=false;
+             }
+             step++;
+          }catch(Exception error){fail=error;check.Stop();loop.Continue=false;}
+       };
+       check.Start();Dispatcher.PushFrame(loop);
+       if(fail!=null)throw fail;
+   }
+}
 class Bench {
  static string Stats(List<double> v){
     var a=v.OrderBy(n=>n).ToArray();return string.Format("avg={0:F3} p50={1:F3} p95={2:F3} max={3:F3} ms",v.Average(),a[a.Length/2],a[(int)(a.Length*.95)],a.Last());
  }
  [STAThread]static void Main(){
+   if(Environment.GetEnvironmentVariable("GUIDEHOST")=="1"){
+      string path="build/tests/"+Guid.NewGuid().ToString("N");
+      System.IO.Directory.CreateDirectory(path);Store.FileName=System.IO.Path.Combine(path,"host.json");
+      try{using(var gate=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset)){
+         var probe=new Desktop(gate);probe.GuideHostCheck();
+      }}catch(Exception ex){Console.WriteLine(ex.ToString());Environment.ExitCode=2;}
+      return;
+   }
+   if(Environment.GetEnvironmentVariable("GUIDE")=="1"){
+       try{var path="build/tests/"+Guid.NewGuid().ToString("N");System.IO.Directory.CreateDirectory(path);
+           Console.WriteLine(path);Test.GuideChecks(path);Console.WriteLine("Guide OK");}
+       catch(Exception ex){Console.WriteLine(ex.ToString());Environment.ExitCode=2;}
+       return;
+   }
    var art=new Art();if(Environment.GetEnvironmentVariable("VISITS")=="1"){try{Reel.Export(art);}catch(Exception ex){Console.WriteLine(ex.ToString());Environment.ExitCode=2;}return;}if(Environment.GetEnvironmentVariable("MOVIE")=="1"){try{Test.Movie(art,"build/preview");}catch(Exception ex){Console.WriteLine(ex.Message);Environment.ExitCode=2;}return;}if(Environment.GetEnvironmentVariable("PROOF")=="1"){try{Test.PocketChecks(art,"build");}catch(Exception ex){Console.WriteLine(ex.Message);Environment.ExitCode=2;}return;}var l=new Life(new Memory(),art,(DateTime.Today.AddHours(12).ToUniversalTime()-Life.Epoch).TotalSeconds,5);
 #if !BEFORE
    if(Environment.GetEnvironmentVariable("DRESS")=="1")art.Wear(3,true);

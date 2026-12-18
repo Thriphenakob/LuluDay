@@ -421,6 +421,11 @@ namespace LuluLife
             Offer = "";
             SpeechEnd = 0;
             Dirty = true;
+            if(a.StartsWith("yard/",StringComparison.Ordinal)){
+                int which;
+                if(AvailableForPlay&&!M.Quiet&&M.PassBall&&M.Invitations&&M.ExtraToys&&M.SelfPlay&&Now<=offerUntil&&int.TryParse(a.Substring(5),out which)&&which>=1&&which<=4)JoinToy=which;
+                Idle();return;
+            }
             if(a=="food"){OpenFood=true;Idle();return;}
             if(a=="update"){OpenUpdates=true;Idle();return;}
             if (a == "rest")

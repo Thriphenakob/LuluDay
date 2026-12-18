@@ -95,6 +95,7 @@ namespace LuluLife
                 if(StandingAsleep)return "说好陪你一会儿，眼皮又不听话了。";
                 if(M.Sleeping)return "正在睡觉，晚点再叫我吃饭吧。";
                 if(NightOffDuty)return M.KeptAwakeUntil>Now?"被你叫醒啦，我再陪你一会儿。":"眼皮好重，想再趴一会儿。";
+                if(M.PlayMemoryUntil>Now&&M.PlayMemoryUntil<=Now+301&&!String.IsNullOrWhiteSpace(M.PlayMemory))return M.PlayMemory;
                 if(M.PoutUntil>Now)return "刚刚的小花只剩一根梗了。摸摸头，或者给我个抱抱吧。";
                 if(Episode=="sulk")return Part>=3?"就看一眼……你还在呀。":"我先背过身去，等一下再理你。";
                 if(Episode=="cone")return "我手里什么也没有。真的。";
@@ -145,7 +146,7 @@ namespace LuluLife
             bool resting=M.Sleeping || Away || Break || M.Paused || ownBreak;
             bool offline=(starting || seconds>150) && workMinutes<=0.01;
             bool atDesk=here && !Timed && !resting && !offline;
-            double effort=workMinutes+(atDesk?minutes*.75:0);
+            double effort=workMinutes+(atDesk?minutes*(WorkingWithYou?1:M.SenseWork?.24:.75):0);
             M.Food=Clamp(Math.Max(7,M.Food-minutes*(M.Sleeping?.012:offline?.025:workMinutes>0?.172:atDesk?.147:.12)));
             if(!M.DailyLife){
                 M.Rest=Clamp(M.Rest+minutes*(resting?3:offline?.9:-.17));
@@ -153,7 +154,7 @@ namespace LuluLife
             }
             if(effort>0){
                 M.Continuous+=workMinutes>0?workMinutes:minutes;
-                M.Rest=Clamp(M.Rest-(workMinutes>0 ? workMinutes*.62 : minutes*.16));
+                M.Rest=Clamp(M.Rest-(workMinutes>0 ? workMinutes*.62 : minutes*(WorkingWithYou?.62:.16)));
                 M.Strain=Clamp(M.Strain+effort*(M.Food<=30?1.7:1.36));
             }else if(resting||offline||!here){
                 M.Continuous=Math.Max(0,M.Continuous-minutes*(resting?12:5));
@@ -205,7 +206,7 @@ namespace LuluLife
             if(!M.DailyLife)return;
             double relief=Now-M.LastComfort>18? (hug?16:7) : 1;
             M.Attention=Clamp(M.Attention-(hug?50:22));M.Strain=Clamp(M.Strain-relief);
-            M.PoutUntil=0;M.Mood=Clamp(M.Mood+relief*.55);M.LastComfort=Now;Dirty=true;
+            M.PoutUntil=0;M.NeedsComfortUntil=0;M.Mood=Clamp(M.Mood+relief*.55);M.LastComfort=Now;Dirty=true;
         }
         void Follow(string kind,int seconds){
             M.FollowKind=kind;M.NextFollow=Now+seconds;Dirty=true;
@@ -223,7 +224,7 @@ namespace LuluLife
             double before=M.Food;
             Company(id);
             M.Food=Clamp(M.Food+(id=="rice"?56:id=="noodle"?50:id=="yam"?35:id=="melon"?20:id=="milk"?17:id=="apple"?18:id=="biscuit"?13:11));
-            M.LastSnack=Now;M.LastFood=M.LastChoice=id;
+            M.LastSnack=Now;M.NeedsComfortUntil=0;M.LastFood=M.LastChoice=id;
             M.MealWait=0;
             M.PoutUntil=0;
             if(meal)M.LastMeal=Now;

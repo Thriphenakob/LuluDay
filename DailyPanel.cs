@@ -182,7 +182,7 @@ namespace LuluLife
             root.Children.Add(Hint("只向 GitHub 查询公开版本，不发送便签和手帐。关闭后仍可手动检查。不会自动下载或运行文件。"));
             root.Children.Add(Label("怎样更新"));
             root.Children.Add(Hint("核对来源与校验值后，点「保存并退出」，再用下载的 LuluDay.exe 替换原程序。存档单独保存在本机。"));
-            if(Distribution.IsPreview)root.Children.Add(Hint("试用版使用独立存档。正式版发布后也会提醒你。"));
+            if(Distribution.IsPreview)root.Children.Add(Hint("本地互动预览使用独立存档，不联网检查更新。请手动打开发行页。"));
             root.Children.Add(Btn("返回偏好",()=>Go(4)));
         }
     }

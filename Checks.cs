@@ -32,12 +32,99 @@ namespace LuluLife
                 png.Save(f);
         }
 
+        internal static void DragChecks(Art art,string folder)
+        {
+            double noon=(DateTime.Today.AddHours(12).ToUniversalTime()-Life.Epoch).TotalSeconds;
+            var log=new System.Text.StringBuilder();
+            foreach(int zoom in new[]{0,1,2})
+            foreach(var area in new[]{new Rect(0,0,1920,1040),new Rect(-1536,-480,1536,926),new Rect(0,32,1280,928)}){
+                var l=new Life(new Memory{Zoom=zoom,DailyRhythm=false,ThrowEnabled=true},art,noon,617);
+                var b=new PlayBridge(l);b.Begin();var c=b.C;
+                var w=new PlayDeck(b,area,area.Left+area.Width*.43,area.Bottom+54,true);
+                double u=w.CharacterWidth/236.16;
+                double h=c.Y-105,home=w.Base,mid=c.X;
+                Action layout=()=>{
+                   w.Draw();w.Measure(new Size(w.Width,w.Height));w.Arrange(new Rect(0,0,w.Width,w.Height));w.UpdateLayout();
+                };
+                Func<double,double,bool> target=(a,y)=>VisualTreeHelper.HitTest(w,new Point(w.OriginX-w.Left+a*u,w.OriginY-w.Top+y*u))!=null;
+                layout();
+                Check(w.Top>=area.Top&&w.Top+w.Height<=area.Bottom+.01&&w.Base<=area.Bottom-2.99,"clamp game to usable work area");
+                Check(VisualTreeHelper.HitTest(w,new Point(22,24))==null,"empty desktop stays transparent");
+                Check(target(c.Bx,c.By)&&target(mid,h),"both objects can be grabbed at the bottom");
+                Check(w.Press(new Point(mid,h),true,noon),"pickup at bottom");
+                w.MovePointer(new Point(mid,h-650/u),noon+.9);
+                c.Advance(.016);layout();
+                Check(c.Drag==2&&Math.Abs((Court.Floor-c.Y)*u-650)<.01&&target(mid,c.Y-105),"lift above old cutoff");
+                w.FinishDrag(false,noon+1.2);c.Advance(.05);layout();
+                Check(c.Drag==0&&c.Air==0&&Math.Abs(w.Base-home+650)<.01&&c.Pose!="lift","gentle drop preserves height");
+                Check(target(c.Bx,c.By)&&target(c.X,c.Y-105)&&Math.Abs(c.By+Court.Radius-c.Y)<.01,"ball and pet at new height");
+                double head=c.Y-154;
+                w.Press(new Point(c.X,head),true,noon+2);
+                w.MovePointer(new Point(mid+16,head),noon+2.04);
+                Check(c.Drag==3,"still a stroke");
+                w.MovePointer(new Point(mid+17,head+1540/u),noon+3);
+                Check(c.Drag==2&&Math.Abs(c.Y-c.DropLimit)<.01,"stroke turns into pickup, lower bound");
+                w.CheckPointer(false,true,noon+3.01);c.Advance(.04);layout();
+                Check(c.Drag==0&&c.Air==0&&Math.Abs(w.Base-home)<.01&&target(c.Bx,c.By),"lost capture at taskbar recovers");
+                var ball=new Point(c.Bx,c.By);
+                Check(w.Press(ball,false,noon+4)&&c.Drag==1,"ball after cancelled drag");
+                w.MovePointer(new Point(ball.X,ball.Y-640/u),noon+4.5);layout();
+                Check(Math.Abs((ball.Y-c.By)*u-640)<.01&&target(c.Bx,c.By),"ball follows long vertical pull");
+                w.MovePointer(new Point(c.FieldLeft-70,c.Ceiling-100),noon+5);layout();
+                Check(target(c.Bx,c.By)&&c.Bx>=c.FieldLeft+Court.Radius&&c.By>=c.Ceiling+Court.Radius,"ball top left remains hittable");
+                w.CheckPointer(true,false,noon+5.1);
+                Check(c.Drag==0&&c.Ball!=Court.BallState.Held,"missed release clears ball grip");
+                w.Press(new Point(c.Bx,c.By),false,noon+6);
+                w.MovePointer(new Point(c.FieldRight+900,c.DropLimit+600),noon+6.4);
+                w.FinishDrag(false,noon+6.8);c.Advance(.02);layout();
+                Check(target(c.Bx,c.By)&&w.OriginY+(c.By+Court.Radius)*u<area.Bottom,"ball bottom right remains hittable");
+                c.FreeThrow=false;
+                w.Press(new Point(c.X,c.Y-105),true,noon+6.82);
+                for(int i=1;i<=6;i++){
+                   w.MovePointer(new Point(mid,h-i*22/u),noon+6.82+i*.014);
+                   c.Advance(.014);
+                }
+                w.FinishDrag(false,noon+6.91);
+                Check(c.Air==0&&Math.Abs(w.Base-home+132)<.01,"disabled toss respects new height even on fast movement");
+                w.Press(new Point(c.Bx,c.By),false,noon+6.92);
+                w.MovePointer(new Point(c.Bx,c.DropLimit+200),noon+6.95);
+                w.FinishDrag(true,noon+6.99);
+                Check(c.Air==1&&Math.Abs(home-w.Base)<.01,"pulling ball down restores lower play height");
+                for(int j=0;j<80;j++)c.Advance(.016);
+                Check(c.Air==0&&c.Y==Court.Floor,"returns from higher level");
+                c.FreeThrow=true;
+                mid=c.X;
+                w.Press(new Point(c.X,c.Y-105),true,noon+7);
+                for(int i=1;i<=7;i++){
+                    w.MovePointer(new Point(mid,h-i*27/u),noon+7+i*.014);
+                    c.Advance(.014);
+                }
+                w.FinishDrag(false,noon+7.1);Check(c.Air==2,"fast toss is still a throw");
+                for(int i=0;i<180;i++)c.Advance(.016);
+                Check(c.Air==0&&c.Y==Court.Floor,"lands after intentional throw");
+                w.Press(new Point(c.X+82,c.Y-100),true,noon+8);
+                Check(c.Drag==3,"outstretched arm can be held");
+                w.Select(2);Check(c.Drag==0,"switch clears old drag");
+                foreach(int id in new[]{2,5}){
+                    w.Select(id);var a=new Point(c.HX,c.HY);
+                    w.Press(a,false,noon+9);
+                    w.MovePointer(new Point(a.X,a.Y-620/u),noon+9.7);
+                    Check(c.Drag==4&&Math.Abs((a.Y-c.HY)*u-620)<.01,"food / ice can be pulled up");
+                    w.CheckPointer(false,true,noon+9.8);Check(c.Drag==0,"release food on cancellation");
+                }
+                w.Close();b.Finish();
+                log.AppendLine("PASS zoom="+zoom+" area="+area+" lift=650 ball=640 stroke/drop/recapture/throw/food");
+            }
+            File.WriteAllText(Path.Combine(folder,"drag-checks.txt"),log.ToString());
+        }
+
         public static void Run(string folder)
         {
             Directory.CreateDirectory(folder);
             Store.FileName = Path.Combine(folder, "test.json");
             Check(PanelWindow.CodeLicense().Contains("MIT License"), "embedded source license");
             var art = new Art();
+            DragChecks(art,folder);PlayChecks(art,folder);SuiteChecks(art,folder);PocketChecks(art,folder);VisitChecks(art,folder);HandTests(art,folder);
             // Run the simulated day from local noon, independent of midnight on the test machine.
             double t = (DateTime.Today.AddHours(12).ToUniversalTime() - Life.Epoch).TotalSeconds;
             Func<Life> create = () => new Life(new Memory(), art, t, 3145);

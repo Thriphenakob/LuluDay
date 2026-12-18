@@ -22,9 +22,9 @@ namespace LuluLife
         public const string Repo = "https://github.com/Thriphenakob/LuluDay";
         public const string Latest = "https://api.github.com/repos/Thriphenakob/LuluDay/releases/latest";
         public const string Asset = "LuluDay.exe";
-        public static readonly Version Current = new Version(1,5,0);
-        public static string Label {get{return "v"+Current+(IsPreview?" 自在试用":"");}}
-        public static string Gate {get{return IsPreview?@"Local\LuluLife-15-Preview":@"Local\LuluLife-Capybara-4";}}
+        public static readonly Version Current = new Version(1,6,0);
+        public static string Label {get{return "v"+Current+(IsPreview?" 自在互动预览":"");}}
+        public static string Gate {get{return IsPreview?@"Local\LuluLife-16-PlayPreview":@"Local\LuluLife-Capybara-4";}}
         public static Version ParseTag(string tag)
         {
             if(tag==null||!Regex.IsMatch(tag,@"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z"))return null;
@@ -64,7 +64,7 @@ namespace LuluLife
         static HttpWebRequest Request(string url)
         {
             var req=(HttpWebRequest)WebRequest.Create(url);
-            req.UserAgent="LuluDay-Windows/1.5";
+            req.UserAgent="LuluDay-Windows/1.6";
             req.Timeout=9000;req.ReadWriteTimeout=9000;
             req.AllowAutoRedirect=false;
             req.UseDefaultCredentials=false;
@@ -160,6 +160,7 @@ namespace LuluLife
         bool checking;
         public void CheckRelease(bool manual)
         {
+            if(Distribution.IsPreview){UpdateStatus="本地互动预览不联网检查更新。";return;}
             if(testing || closed || checking || Store.FileName!=Path.Combine(Store.Folder,"companion.json"))return;
             if(!manual && !L.DueForCheck)return;
             if(manual && Life.Clock<manualAfter){UpdateStatus="刚查过了，稍等片刻再试。";return;}
@@ -186,7 +187,7 @@ namespace LuluLife
         }
         void UpdateTick(bool paused)
         {
-            if(testing || L.Now < nextUpdateCheck)return;
+            if(Distribution.IsPreview || testing || L.Now < nextUpdateCheck)return;
             nextUpdateCheck=L.Now+20;
             if(L.DueForCheck)CheckRelease(false);
             if(!paused)L.NotifyUpgrade();

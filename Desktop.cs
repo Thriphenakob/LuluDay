@@ -11,11 +11,11 @@ using System.Diagnostics;
 using System.Windows.Interop;
 using System.Runtime.InteropServices;
 
-[assembly: System.Reflection.AssemblyTitle("噜噜陪你 · 1.5")]
+[assembly: System.Reflection.AssemblyTitle("噜噜陪你 · 1.6")]
 [assembly: System.Reflection.AssemblyProduct("LuluDay")]
 [assembly: System.Reflection.AssemblyDescription("非官方同人桌宠 · 仅程序代码采用 MIT 许可")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.6.0.0")]
 
 namespace LuluLife
 {
@@ -62,7 +62,11 @@ namespace LuluLife
                 bool owner;
                 EventWaitHandle old;
                 string other = Distribution.IsPreview ? @"Local\LuluLife-Capybara-4" : @"Local\LuluLife-15-Preview";
-                if (EventWaitHandle.TryOpenExisting(other,out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-14-Preview",out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-13-Preview",out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-NightPreview-1",out old))
+                if (EventWaitHandle.TryOpenExisting(other,out old) ||
+                    EventWaitHandle.TryOpenExisting(@"Local\LuluLife-15-DragFixPreview",out old) ||
+                    EventWaitHandle.TryOpenExisting(@"Local\LuluLife-15-StepPreview",out old) ||
+                    EventWaitHandle.TryOpenExisting(@"Local\LuluLife-16-Preview",out old) ||
+                    EventWaitHandle.TryOpenExisting(@"Local\LuluLife-14-Preview",out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-13-Preview",out old) || EventWaitHandle.TryOpenExisting(@"Local\LuluLife-NightPreview-1",out old))
                 {
                     old.Dispose();
                     MessageBox.Show("另一个版本的噜噜正在运行。请先右键噜噜，选择「保存并退出」。","噜噜陪你 · "+Distribution.Label);
@@ -113,6 +117,8 @@ namespace LuluLife
     {
         const double Threshold = 10;
         public bool Held, Moved;
+        public double SteadySince;
+        Point restPoint;
         public double X, Y, T0;
         Point initial, start;
         struct Sample
@@ -127,7 +133,7 @@ namespace LuluLife
         {
             Held = true;
             Moved = false;
-            initial = p;
+            initial = restPoint = p;SteadySince=t;
             start = at;
             X = at.X;
             Y = at.Y;
@@ -155,6 +161,7 @@ namespace LuluLife
             if (!Held)
                 return false;
             Push(p, t);
+            if((p-restPoint).Length>5){restPoint=p;SteadySince=t;}
             Vector d = p - initial;
             if (!Moved && d.LengthSquared < Threshold * Threshold)
                 return false;
@@ -248,6 +255,7 @@ namespace LuluLife
             activate = ev;
             Art = new Art();
             L = new Life(Store.Load(Store.FileName), Art, Life.Clock, Environment.TickCount);
+            Art.Wear(M.Outfit,M.Bag);
             Width = 316;
             Title = "噜噜陪你 · "+Distribution.Label;
             WindowStyle = WindowStyle.None;
@@ -283,12 +291,19 @@ namespace LuluLife
                 CheckNotes();
             };
             body.MouseLeftButtonDown += Down;
+            body.MouseMove += Greet;
+            PreviewKeyDown += (s,e)=>{if(e.Key==Key.Escape&&gameWindow!=null){gameWindow.Close();e.Handled=true;}};
+            InstallMitten();InstallCuddle();canvas.Children.Add(glint);
+            farPaw.SetArt(Art);farPaw.Grip=stroll;canvas.Children.Insert(0,farPaw);
+            PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape&&stroll.Active){EndHand(true);e.Handled=true;}};
+            firstVisit=L.Now+visitRandom.Next(180,361);
             body.MouseLeftButtonUp += Up;
             body.LostMouseCapture += (s, e) =>
             {
                 if (held)
                 {
-                    grab.Held = false;
+                    grab.Held = false;rubbing=false;rubAmount=0;
+                    if(stroll.Active){EndHand(false);return;}
                     flying = false;
                     ResolveDrop();
                     if(grab.Moved) L.ReleaseCarry();
@@ -299,7 +314,7 @@ namespace LuluLife
             {
                 if (held)
                     return;
-                Menu();
+                if(gameWindow!=null){gameWindow.Close();Menu(13);}else Menu();
                 e.Handled = true;
             };
             SourceInitialized += (s, e) =>
@@ -307,6 +322,9 @@ namespace LuluLife
                 hwnd = new WindowInteropHelper(this).Handle;
                 dpi = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
                 AdjustSize();
+#if DRAGBENCH
+                if(isolatedHost){ Locate(); Draw(); return; }
+#endif
                 x = M.X;
                 y = M.Y;
                 if (!ValidLocation())
@@ -341,6 +359,8 @@ namespace LuluLife
             Closed += (s, e) =>
             {
                 closed = true;
+                if(VisitActive||passing)FinishMoment(false);
+                if(gameWindow!=null)gameWindow.Close();
                 CompositionTarget.Rendering -= PaintFrame;
                 timer.Stop();
                 if (panel != null && panel.IsVisible)
@@ -388,6 +408,8 @@ namespace LuluLife
                 Restore();
                 Menu();
             });
+            ctx.Items.Add("百宝箱",null,(s,e)=>{Restore();if(panel==null)Menu(13);else panel.Go(13);});
+            ctx.Items.Add("衣橱",null,(s,e)=>{Restore();if(panel==null)Menu(11);else panel.Go(11);});
             ctx.Items.Add("记一张便签", null, (s, e) =>
             {
                 Restore();
@@ -425,6 +447,7 @@ namespace LuluLife
 
         public void Restore()
         {
+            if(gameWindow!=null){gameWindow.Close();return;}
             if (closed)
                 return;
             if (!ValidLocation())
@@ -439,12 +462,16 @@ namespace LuluLife
 
         public void Tuck()
         {
+            if(stroll.Active)EndHand(true);
+            if(VisitActive||passing)FinishMoment(false);
+            if(gameWindow!=null)gameWindow.Close();
             Hide();
             Save();
         }
 
         void CheckNotes()
         {
+            if(L.JoinToy>0){int toy=L.JoinToy;L.JoinToy=0;StartPlay(false,toy);return;}
             if(L.OpenUpdates || L.OpenFood)
             {
                 int target=L.OpenUpdates?9:8;
@@ -468,6 +495,9 @@ namespace LuluLife
 
         public void Menu(int page = 0)
         {
+            if(stroll.Active)EndHand(true);
+            if(VisitActive||passing)FinishMoment(false);
+            if(gameWindow!=null)gameWindow.Close();
             if (panel != null)
             {
                 panel.Close();
@@ -512,6 +542,7 @@ namespace LuluLife
 
         public void Apply()
         {
+            Art.Wear(M.Outfit,M.Bag);
             Topmost = M.Pin;
             AdjustSize();
             Constrain();
@@ -523,6 +554,7 @@ namespace LuluLife
 
         public void ResetPlace()
         {
+            if(gameWindow!=null)gameWindow.Close();
             var b = Forms.Screen.PrimaryScreen.WorkingArea;
             x = (b.Right - 115 * dpi) / dpi;
             y = b.Bottom / dpi - 24;
@@ -577,7 +609,12 @@ namespace LuluLife
 
         void Locate()
         {
-            int px = (int)Math.Round((x - Width / 2) * dpi), py = (int)Math.Round((y - 92 - body.Height) * dpi);
+            // ContentRendered runs again after swapping the desktop canvas for a game.
+            // Only PlaceProps owns the window origin while a game is mounted.
+            if(gameWindow!=null)return;
+            double visitX=visitor==null?0:visitor.DX*size/192;
+            double visitY=visitor==null?0:visitor.DY*size/192;
+            int px=(int)Math.Round((x+visitX-Width/2)*dpi),py=(int)Math.Round((y+visitY-92-body.Height)*dpi);
             if (px == winX && py == winY)
                 return;
             if (hwnd != IntPtr.Zero && SetWindowPos(hwnd, IntPtr.Zero, px, py, 0, 0, 0x0015))
@@ -597,16 +634,13 @@ namespace LuluLife
         {
             if (panel != null)
                 panel.Close();
-            flying = false;
-            if (!body.CaptureMouse())
-                return;
-            grab.Begin(MousePoint(), new Point(x, y), Life.Clock);
-            velocityX = velocityY = 0;
-            e.Handled = true;
+            if(stroll.Active){EndHand(true);e.Handled=true;return;}
+            StartGrab(); e.Handled=true;
         }
 
         void FollowDrag(Point m, double t)
         {
+            if(TryRub(m,t))return;
             bool moving = grab.Moved;
             if (!grab.SampleAt(m, t))
                 return;
@@ -622,6 +656,9 @@ namespace LuluLife
 
         void ResolveDrop()
         {
+#if DRAGBENCH
+            if(isolatedHost){Constrain();Locate();return;}
+#endif
             // Keep the anchor at a shared monitor seam. Only clamp to an exposed outer edge.
             SetBounds(x, y - body.Height * .45);
             bool left = false, right = false, above = false, below = false;
@@ -649,11 +686,23 @@ namespace LuluLife
             double now = Life.Clock;
             L.Tick(now, true);
             var m = MousePoint();
+            if(stroll.Active){
+               LeadAt(now,m);
+               if(stroll.Active&&stroll.CanLatch(m.X,now)){
+                  stroll.Latched=true;grab.Held=false;body.ReleaseMouseCapture();
+               }else EndHand(true);
+               e.Handled=true;Draw();return;
+            }
             FollowDrag(m, now);
+            if(rubbing){
+               grab.Held=false;body.ReleaseMouseCapture();EndRub();e.Handled=true;Draw();return;
+            }
+            bool heldClose=Hugging(now);
             Vector v;
             flying = grab.End(m, now, M.ThrowEnabled && !M.Sleeping && !L.SleepyCarry && !L.Timed, out v);
             body.ReleaseMouseCapture();
-            if (!grab.Moved)
+            if (!grab.Moved&&heldClose){L.EndHug();Save();}
+            else if (!grab.Moved)
             {
                 Point touch=e.GetPosition(body);
                 bool fruit=touch.Y<body.Height*.24 && Math.Abs(touch.X-body.Width/2)<body.Width*.16;
@@ -666,6 +715,7 @@ namespace LuluLife
                 velocityY = v.Y;
                 L.Schedule();
                 L.ReleaseCarry();
+                if(flying)L.StartThrow();else if(heldClose)L.EndHug();
                 Save();
             }
 
@@ -692,8 +742,7 @@ namespace LuluLife
                 if (Math.Abs(velocityY) < 90)
                 {
                     flying = false;
-                    if (!L.Busy)
-                        L.Play(L.First("soft", "grin"), "稳稳落地。");
+                    L.Landed();
                     Save();
                 }
             }
@@ -726,6 +775,7 @@ namespace LuluLife
             lastTick = t;
             if (activate.WaitOne(0))
             {
+                if(gameWindow!=null)gameWindow.Close();
                 if (!IsVisible)
                     Restore();
                 else
@@ -738,8 +788,17 @@ namespace LuluLife
                 }
             }
 
+            if(gameWindow!=null){gameWindow.Pulse(dt);return;}
+            if(stroll.Active){
+               L.Tick(t,true);
+               if(stroll.Latched&&(Forms.Control.MouseButtons!=Forms.MouseButtons.None||Forms.Control.ModifierKeys!=Forms.Keys.None))EndHand(true);
+               else LeadAt(t,MousePoint());
+               Draw();return;
+            }
             bool paused = held || flying || panel != null || !IsVisible;
-            L.Tick(t, paused);
+            L.Tick(t,paused||VisitActive);
+            ObserveVisits(t,paused);
+            if(VisitActive){Draw();return;}
             UpdateTick(paused);
             if (!paused && !testing && t >= observe)
             {
@@ -748,12 +807,13 @@ namespace LuluLife
                 {
                     Size = 8
                 };
-                if (M.Welcome || M.DeskBreak || M.DailyLife)
+                if (M.Welcome || M.DeskBreak || M.DailyLife || M.SenseWork || M.PassBall)
                 {
                     if (GetLastInputInfo(ref stamp))
                     {
                         double seconds = unchecked((uint)Environment.TickCount - stamp.At) / 1000.0;
                         L.ObserveDesk(seconds);
+                        L.Sense(M.SenseWork?workHints.Sample():Signal.Unknown,seconds);
                         if (seconds > 135 && M.DeskBreak && !L.Timed)
                             M.NextBreak = t + 2700;
                         L.SetAway(seconds, true);
@@ -765,6 +825,9 @@ namespace LuluLife
                     tray.Text = L.Timed ? "噜噜陪你 · " + L.TimeLabel : "噜噜陪你 · 右键打开小屋";
             }
 
+            if(!paused&&!testing&&L.CanRollBall()){
+                if(!L.OfferToy()){M.OfferAnother=true;StartPlay(true);}return;
+            }
             if (!held && !flying && (t >= saveAt || L.Dirty && t > saveAt - 178))
                 Save();
             if (!IsVisible)
@@ -824,8 +887,18 @@ namespace LuluLife
         {
             double t = L.Now;
             bool carrying = held && grab.Moved || flying;
-            var f = Art.Frame(L, t, carrying);
-            bool flip = !carrying && L.Pose == "walk" && L.WalkCode > 0;
+            if(gameWindow!=null)return;
+            bool close=!stroll.Active&&Hugging(t);
+            double hugAge=close?Math.Max(0,t-Math.Max(grab.T0+.48,grab.SteadySince+.34)):0;
+            var f=stroll.Active?Art.Show(stroll.Pose,stroll.Frame,stroll.Flip):
+                  visitor!=null?Art.Show(visitor.Clip,visitor.Frame,visitor.Flip):
+                  rubbing?Art.Show("blink",55+(int)(rubAmount*9)):
+                  close?Cuddle.HeartFrame(Art,hugAge):Art.Frame(L,t,carrying);
+            DrawCuddle(close,hugAge);
+            DrawGlove();
+            bool flip=stroll.Active?stroll.Flip:visitor!=null?visitor.Flip:!rubbing&&!close&&!carrying && ((L.Pose=="walk"&&L.WalkCode>0)||L.SpinMirror(t));
+            double targetLeft=(Width-size)*.5+(held?0:L.SpinOffset(t)*size/192);
+            if(Math.Abs(Canvas.GetLeft(body)-targetLeft)>.01)Canvas.SetLeft(body,targetLeft);
             if (flip != (body.RenderTransform is ScaleTransform))
             {
                 body.RenderTransformOrigin = new Point(.5, .5);
@@ -835,7 +908,7 @@ namespace LuluLife
             if (body.Source != f)
                 body.Source = f;
             bool talking = t < L.SpeechEnd && L.Speech != "";
-            bool show = (talking || M.PinTime && L.Timed) && !held && !flying && panel == null;
+            bool show = (!VisitActive||practice==4)&&(talking || M.PinTime && L.Timed) && !held && !flying && panel == null;
             if (!show)
             {
                 bubble.Visibility = Visibility.Hidden;

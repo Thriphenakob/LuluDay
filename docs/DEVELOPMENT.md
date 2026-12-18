@@ -27,6 +27,9 @@ ffmpeg -hide_banner -decoders | Select-String libvpx-vp9
 
 | 想改的地方 | 从这里读 |
 | --- | --- |
+| 百宝箱和桌面拖动 | [PlayDeck.cs](../PlayDeck.cs)、[kernel/Court.cs](../kernel/Court.cs)、[kernel/Games.cs](../kernel/Games.cs) 和 [PlayBridge.cs](../PlayBridge.cs) |
+| 牵手、拥抱与投喂 | [HandWalk.cs](../HandWalk.cs)、[Cuddle.cs](../Cuddle.cs)、[Delivery.cs](../Delivery.cs) 和 [PointerVisit.cs](../PointerVisit.cs) |
+| 衣橱和自动陪工 | [House.cs](../House.cs)、[Dressing.cs](../Dressing.cs)、[Pajamas.cs](../Pajamas.cs) 和 [kernel/Mind.cs](../kernel/Mind.cs) |
 | 自己玩、偷吃与陪伴习惯 | [OwnLife.cs](../OwnLife.cs) 和 [OwnChecks.cs](../OwnChecks.cs) |
 | 饱腹、疲劳、作息与奇遇 | [Daily.cs](../Daily.cs)、[Rhythm.cs](../Rhythm.cs)、[Moments.cs](../Moments.cs) 和 [dialogue.txt](../dialogue.txt) |
 | 版本提醒 | [Updates.cs](../Updates.cs) 读取原仓库的最新正式发行。制作个人分支时，请同步调整仓库地址、版本号和更新设置。 |

@@ -3,6 +3,7 @@ param(
     [switch]$Pack,
     [switch]$Test,
     [switch]$Demo,
+    [switch]$Bench,
     [switch]$Preview
 )
 
@@ -56,6 +57,17 @@ try {
     )
     if ($Preview) { $common += '/define:PREVIEW' }
     $files = @('Life.cs','Together.cs','Art.cs','Desktop.cs','Panel.cs','Checks.cs','Rhythm.cs','Daily.cs','Updates.cs','DailyPanel.cs','DailyChecks.cs','Moments.cs','MomentIndex.cs','MomentChecks.cs','OwnLife.cs','OwnChecks.cs')
+    $shared=Join-Path $PSScriptRoot 'kernel'
+    $files+=@('Mind.cs','Court.cs','Games.cs','Feedback.cs','Paint.cs') | ForEach-Object { Join-Path $shared $_ }
+    $files+=@('PlayDeck.cs','PlayBridge.cs','PlayTests.cs','House.cs','Dressing.cs','SuiteTests.cs','Pocket.cs','Pajamas.cs','PocketChecks.cs','PointerVisit.cs','VisitPanel.cs','VisitChecks.cs','Cuddle.cs','HandWalk.cs','Delivery.cs','HandTests.cs')
+    $common+=@('/resource:Stage.xaml,Stage.xaml','/resource:cloth.bin,cloth.bin','/resource:cap.bin,cap.bin','/resource:cuff.png,cuff.png')
+    if($Bench) {
+        & $compiler @common /define:DRAGBENCH /target:exe /main:LuluLife.Bench /out:build\Bench.exe @files Bench.cs Reel.cs
+        if($LASTEXITCODE -ne 0){throw 'Benchmark build failed'}
+        & .\build\Bench.exe
+        if($LASTEXITCODE -ne 0){throw 'Benchmark failed'}
+        return
+    }
     & $compiler @common /target:winexe /out:build\LuluDay.exe /win32icon:build\lulu.ico @files
     if ($LASTEXITCODE -ne 0) { throw 'App build failed. Close any running copy of build\LuluDay.exe.' }
     if ($Demo) {

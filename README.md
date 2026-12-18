@@ -5,9 +5,28 @@
 <p align="center"><strong>你忙你的。偶尔低头，看看它在偷偷干什么。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.5</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.1 · M 系列</strong></a><br>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.6</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.1 · M 系列</strong></a><br>
   <sub>非官方同人桌宠　 /　 动画内置，可离线陪伴　 /　 无需账号</sub>
 </p>
+
+<h2><img src="docs/images/tangerine.png" alt="" width="44" align="absmiddle"> v1.6 · 噗，谁把球滚到了我手边？</h2>
+
+有时你没去找噜噜，它倒先把薄荷球推过来了。拖着球绕个弯，往它怀里轻轻一抛。要是你正忙，它也会自己玩一会儿，把球收好。
+
+<table>
+  <tr>
+    <td align="center" width="46%"><img src="docs/motion/roll-ball.gif" alt="噜噜把薄荷球推过来，又自己接住" width="100%"><br><strong>轮到你啦</strong><br><sub>右键 → 打开百宝箱 → 薄荷球</sub></td>
+    <td align="center" width="54%"><img src="docs/motion/handwalk.gif" alt="牵着小手走几步，噜噜也会主动走到指针旁" width="100%"><br><strong>等等我呀</strong><br><sub>按住小手慢慢走，按住身体抱一抱</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/motion/meal.gif" alt="端来米饭或西瓜，送到噜噜嘴边" width="100%"><br><strong>今天这口我自己接</strong><br><sub>百宝箱 → 随机投喂</sub></td>
+    <td align="center"><img src="docs/motion/wardrobe.gif" alt="星星裤、背带裤和草莓睡衣的穿搭演示" width="100%"><br><strong>换好了，你看！</strong><br><sub>右键 → 换衣服，试试八套穿搭</sub></td>
+  </tr>
+</table>
+
+**修好了玩球时卡在屏幕底部的问题。** 现在可以把噜噜从任务栏边抱回桌面，轻轻放下，就在新高度继续玩。还可以打开「自动陪工」，让它在你工作时也拿出小电脑。识别默认关闭，只在本机判断。
+
+[看这次更新了什么](https://github.com/Thriphenakob/LuluDay/releases/tag/v1.6.0)　·　[学会牵手、投喂和收起玩具](docs/GUIDE.md#桌面百宝箱)
 
 <h2><img src="docs/images/tangerine.png" alt="" width="44" align="absmiddle"> 在桌角养一只噜噜</h2>
 
@@ -19,7 +38,7 @@
 
 > 刚才那艘小船，大概已经到海边了。
 
-<p align="center"><sub>Windows v1.5 程序实拍　·　111 段动画　·　13 个奇遇</sub></p>
+<p align="center"><sub>Windows 版动作展示　·　111 段动画　·　13 个奇遇</sub></p>
 
 <h2><img src="docs/images/cone.png" alt="" width="44" align="absmiddle"> 嘘，它以为你没看见</h2>
 
@@ -45,7 +64,7 @@
 
 它偶尔会主动说话。你坐得太久，它也跟着喊累。「再不动一动，我要长在凳子上了。」
 
-等气泡出现，点一下噜噜，就能在 **奇遇册** 里点亮这次经历。要是正忙，没接过来的小船它会自己收好。它有 668 句本地台词。把「主动开口」调到 0，它照样可以在一旁玩。
+等气泡出现，点一下噜噜，就能在 **奇遇册** 里点亮这次经历。要是正忙，没接过来的小船它会自己收好。它有 725 句本地台词。把「主动开口」调到 0，它照样可以在一旁玩。
 
 <h2><img src="docs/images/bed.png" alt="" width="44" align="absmiddle"> 说好陪你，眼皮先下班了</h2>
 
@@ -69,12 +88,12 @@
 
 | 选你的电脑 | 第一次打开 |
 | --- | --- |
-| [Windows 64 位 · v1.5](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 下载后双击 `LuluDay.exe`。单文件约 320 MiB，需要 .NET Framework 4.8（微软桌面运行环境）。 |
+| [Windows 64 位 · v1.6](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 下载后双击 `LuluDay.exe`。单文件约 323 MiB，需要 .NET Framework 4.8（微软桌面运行环境）。 |
 | [Mac M 系列 · v1.1](https://github.com/Thriphenakob/LuluDay/releases/download/v1.1.0/LuluDay-macOS-arm64.zip) | macOS 12 及以上。解压后把应用拖进「应用程序」。[第一次打开 Mac 版](docs/MAC.md) |
 
-**Windows 老朋友请手动更新一次。** v1.0 和 v1.1 没有更新提示。先在旧版点「保存并退出」，再用新程序替换旧程序。正式版沿用原来的便签、手帐和收藏。[备份与迁移](docs/GUIDE.md#迁移存档)
+**已经在用 Windows v1.5？** 右键噜噜，打开「偏好 → 检查更新 → 立即检查」。也可以等噜噜用气泡提醒你。v1.0、v1.1 和本地互动预览版请用上面的链接手动下载。更新前先点「保存并退出」，再用新程序替换旧程序。正式版沿用原来的便签、手帐和收藏。[备份与迁移](docs/GUIDE.md#迁移存档)
 
-从 Windows v1.5 起，默认每 24 小时向 GitHub 检查一次正式版本，只提醒，由你决定是否下载。可在「偏好 → 检查更新」里关闭。Mac 版保留 43 段动画，暂未加入这次的 Windows 新日常和更新提醒。
+从 Windows v1.5 起，默认每 24 小时向 GitHub 检查一次正式版本，只提醒，由你决定是否下载。可在「偏好 → 检查更新」里关闭。Mac 版保留 43 段动画，本次桌面互动和更新提醒仅适用于 Windows。
 
 <sub>Windows 版未签名。Mac 版使用本地临时签名，未经 Apple 公证。请从原仓库下载并核对<a href="https://github.com/Thriphenakob/LuluDay/releases/latest">发行页校验值</a>。</sub>
 

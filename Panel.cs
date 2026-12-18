@@ -163,7 +163,7 @@ namespace LuluLife
                 draft = input.Text;
             page = p;
             shownTimed = l.Timed;
-            timerText = null;
+            timerText = null;workStatus=null;
             progress = null;
             status = null;
             toast = null;
@@ -196,6 +196,7 @@ namespace LuluLife
                 return;
             }
 
+            if(workStatus!=null)workStatus.Text=l.WorkStatus;
             if (timerText != null)
                 timerText.Text = l.Timed ? Life.ClockText(l.Remaining) : (minutes.ToString("00") + ":00");
             if (status != null)
@@ -350,7 +351,7 @@ namespace LuluLife
             root.Children.Add(header);
             var grid = new Grid();
             header.Child = grid;
-            var portrait = UI.Pic(art.Get(m.Sleeping ? l.BedPose : l.Busy ? "desk" : l.Break ? "drink" : page == 1 ? "paper" : page == 3 ? "offer" : "wave"), 76);
+            var portrait=UI.Pic(m.Sleeping?art.Get(l.BedPose):art.Portrait(m.Outfit,m.Bag),76);
             portrait.HorizontalAlignment = HorizontalAlignment.Left;
             grid.Children.Add(portrait);
             var intro = new StackPanel
@@ -359,7 +360,7 @@ namespace LuluLife
                 VerticalAlignment = VerticalAlignment.Center
             };
             grid.Children.Add(intro);
-            intro.Children.Add(UI.Text(Distribution.IsPreview?"噜噜陪你 · 自在版":"噜噜陪你", 17, "4F321A", true));
+            intro.Children.Add(UI.Text("噜噜的小屋", 17, "4F321A", true));
             status = UI.Text(l.TimeLabel, 13, "624321", true);
             intro.Children.Add(status);
             var days = UI.Text("相伴第 " + l.Days + " 天   ·   " + l.Rank, 12, "82602C");
@@ -386,14 +387,20 @@ namespace LuluLife
                     "偏好"
                 }[j];
                 if(j==4 && l.NewBuild && m.RemoteTag!=m.IgnoreTag)label+=" ·";
-                nav.Children.Add(Btn(label, () => Go(p), page == j || (page>=5 && page!=8 && j==4) || (page==8 && j==2)));
+                nav.Children.Add(Btn(label, () => Go(p), page == j || (page>=5 && page!=8 && page!=13 && page!=14 && page!=15 && j==4) || ((page==8||page==13||page==14||page==15) && j==2)));
             }
 
+            if(page==0||page==2)HomeShortcuts(root);
             toast = Hint("");
             toast.Foreground = UI.Paint("466650");
             toast.Visibility = Visibility.Collapsed;
             root.Children.Add(toast);
-            if (page == 7) PersonalityPage(root);
+            if(page==15)PointerSettings(root);
+            else if(page==14)HowOften(root);
+            else if(page==13)TreasureChest(root);
+            else if(page==11)Closet(root);
+            else if(page==12)WorkRoom(root);
+            else if (page == 7) PersonalityPage(root);
             else if (page == 8) FoodPage(root);
             else if (page == 9) UpdatePage(root);
             else if (page == 10) LittleDays(root);
@@ -627,6 +634,7 @@ namespace LuluLife
                 return;
             }
 
+
             var bar = Row(4);
             bar.Margin = new Thickness(0, 7, 0, 3);
             root.Children.Add(bar);
@@ -782,6 +790,7 @@ namespace LuluLife
         void Settings(StackPanel root)
         {
             root.Children.Add(Btn("性格与心情    ·    "+l.Style,()=>Go(7),true));
+            root.Children.Add(Btn("指针小互动   ·   "+(m.PlayWithPointer?"偶尔":"已关"),()=>Go(15)));
             root.Children.Add(Btn("自己的小日子    ·    玩耍与偷吃",()=>Go(10)));
             root.Children.Add(Btn(l.NewBuild?"发现新版本  "+m.RemoteTag:"检查更新    ·    "+Distribution.Label,()=>Go(9)));
             root.Children.Add(Btn("作息与午睡   ·   " + (m.DailyRhythm ? Life.WallClock(m.BedMinute) + " – " + Life.WallClock(m.RiseMinute) : "夜间作息已关"), () => Go(6),true));

@@ -135,17 +135,50 @@ namespace LuluLife
             return icon;
         }
 
-        public BitmapSource Show(string name, int i)
+        int style;bool purse;
+        readonly Dictionary<long,byte[]> ready=new Dictionary<long,byte[]>();
+        readonly Queue<long> oldest=new Queue<long>();
+        readonly Dictionary<int,BitmapSource> preview=new Dictionary<int,BitmapSource>();
+        byte[] displayed;
+        public void Wear(int index,bool bag){
+           style=Math.Min(7,Math.Max(0,index));purse=bag&&style<6;
+        }
+        public BitmapSource Still(string id,int n){
+           Decode(Clips[id].Offsets[n]);
+           var image=BitmapSource.Create(W,H,96,96,PixelFormats.Bgra32,null,pixels,W*4);
+           image.Freeze();return image;
+        }
+        public BitmapSource Portrait(int index,bool bag){
+           index=Math.Max(0,Math.Min(7,index));bag=bag&&index<6;
+           int tag=index*2+(bag?1:0);BitmapSource icon;
+           if(preview.TryGetValue(tag,out icon))return icon;
+           Decode(Clips["blink"].Offsets[34]);Clothes.Dress(pixels,"blink",34,index,bag,false);
+           icon=BitmapSource.Create(W,H,96,96,PixelFormats.Bgra32,null,pixels,W*4);icon.Freeze();
+           preview[tag]=icon;return icon;
+        }
+        public void UseCachedFrames(bool on){
+           if(!on){ready.Clear();oldest.Clear();}cacheEnabled=on;
+        }
+        bool cacheEnabled;
+        public BitmapSource Show(string name, int i,bool mirror=false)
         {
             var c = Clips[name];
             i = Math.Max(0, Math.Min(i, c.Offsets.Length - 1));
-            long key = c.Offsets[i];
-            if (previous != key)
-            {
-                Decode(key);
-                canvas.WritePixels(new System.Windows.Int32Rect(0, 0, W, H), pixels, W * 4, 0);
-                previous = key;
-                Decoded++;
+            long off=c.Offsets[i],key=(off<<6)+style*4+(purse?2:0)+(mirror?1:0);
+            if(previous!=key){
+               byte[] frame;
+               if(!ready.TryGetValue(key,out frame)){
+                 Decode(off);
+                 Clothes.Dress(pixels,name,i,style,purse,mirror);Decoded++;
+                 if(cacheEnabled){
+                   if(oldest.Count>=160){long first=oldest.Dequeue();frame=ready[first];ready.Remove(first);}
+                   else frame=new byte[pixels.Length];
+                   Buffer.BlockCopy(pixels,0,frame,0,pixels.Length);ready.Add(key,frame);oldest.Enqueue(key);
+                 }else frame=pixels;
+               }
+               displayed=frame;
+               canvas.WritePixels(new System.Windows.Int32Rect(0,0,W,H),frame,W*4,0);
+               previous=key;
             }
 
             Current = name;
@@ -155,7 +188,7 @@ namespace LuluLife
 
         public byte[] Pixels()
         {
-            return pixels;
+            return displayed??pixels;
         }
 
         public BitmapSource Frame(Life l, double time, bool carried)
@@ -167,7 +200,7 @@ namespace LuluLife
                 return Show(id, f);
             }
 
-            return Show(l.Pose, l.FrameIndex(time));
+            return Show(l.Pose,l.FrameIndex(time),l.Pose=="walk"&&l.WalkCode>0||l.SpinMirror(time));
         }
     }
 }

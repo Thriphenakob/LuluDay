@@ -2,7 +2,7 @@
 
 [返回项目首页](../README.md)　·　[相处指南](GUIDE.md)　·　[协作约定](../AGENTS.md)
 
-行为、存档和播放均在本机完成。Windows v1.6.1 使用 [111 段动作清单](../assets/library.txt)。M 系列 Mac v1.1 使用 [43 段动作清单](../macos/library-v1.1.txt)和原版睡姿 `assets/clips/sleep-v11.webm`。本文介绍 Windows 版的 C# 代码和 WPF（Windows 桌面界面框架），Mac 请看 [Mac 构建指南](MAC.md#自行构建)。
+行为、存档和播放均在本机完成。Windows v1.6.1 和 M 系列 Mac v1.2 共用 [111 段动作清单](../assets/library.txt)。本文介绍 Windows 版的 C# 代码和 WPF（Windows 桌面界面框架），Mac 请看 [Mac 构建指南](MAC.md#自行构建)。
 
 ## 在 Windows 上构建
 

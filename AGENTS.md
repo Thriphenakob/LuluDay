@@ -4,7 +4,7 @@
 
 ## 从哪里开始
 
-Windows 程序在 `src/`，自检在 `tests/`，打包和演示工具在 `scripts/`。Mac 端在 `macos/`，先看 `docs/MAC.md`。Windows 的清单为 `assets/library.txt`。Mac v1.1 使用 `macos/library-v1.1.txt` 和原版睡姿 `assets/clips/sleep-v11.webm`，修改共用动作时核对两个系统的事件时机。
+Windows 程序在 `src/`，自检在 `tests/`，打包和演示工具在 `scripts/`。Mac 端在 `macos/`，先看 `docs/MAC.md`。Mac v1.2 和 Windows 共用 `assets/library.txt`，修改共用动作时核对两个系统的事件时机。
 
 - 想改台词、点击反馈、随机事件、专注和便签，先读 `src/Together.cs`。时间推进、空闲状态、频率和存档在 `src/Life.cs`。
 - 想改小屋界面，读 `src/Panel.cs`。桌面透明窗口、拖动和托盘在 `src/Desktop.cs`。

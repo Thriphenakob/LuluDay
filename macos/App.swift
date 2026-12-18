@@ -482,6 +482,7 @@ struct LuluApp {
         let test=args.count==3 && args[1]=="--test"
         let smoke=args.count==3 && args[1]=="--ui-test"
         do{
+            if args.count==2 && args[1]=="--check-mac-feed" {try MacReleases.verifyFeed();return}
             guard let resources=Bundle.main.resourceURL else {throw LuluError.message("找不到动画资源。")}
             let store:URL
             if test||smoke{
@@ -511,7 +512,7 @@ struct LuluApp {
             app.delegate=companion
             withExtendedLifetime(companion){app.run()}
         }catch{
-            if test||smoke {fputs("FAIL: \(error.localizedDescription)\n",stderr);exit(1)}
+            if test||smoke||args.contains("--check-mac-feed") {fputs("FAIL: \(error.localizedDescription)\n",stderr);exit(1)}
             _=NSApplication.shared
             NSAlert(error:error).runModal()
             exit(1)

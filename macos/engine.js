@@ -19,7 +19,7 @@ const extraReplies={
   star:['proud','一起许了个小心愿。'],card:['bash','拆开了噜噜的信。'],drawing:['proud','收下了它画的小太阳。'],
   tailor:['patshorts','量好肚皮，裤子还穿得下。'],juggle:['proud','小球接住啦。']
 };
-const currentVersion='1.2.0';
+const currentVersion='1.2.1';
 function hasUpdate(v){
   if(!/^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){2}$/.test(v||''))return false;
   const a=v.split('.').map(Number),b=currentVersion.split('.').map(Number);

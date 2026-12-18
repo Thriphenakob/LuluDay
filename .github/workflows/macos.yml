@@ -77,6 +77,9 @@ jobs:
           echo "Apple Silicon only: $(xcrun lipo -archs "$exe")"
           "$exe" --test "$RUNNER_TEMP/test"
           "$exe" --ui-test "$RUNNER_TEMP/window"
+      - name: Verify both public Mac update paths before staging a release
+        if: github.event_name == 'workflow_dispatch' && inputs.draft_tag != ''
+        run: LuluDay.app/Contents/MacOS/LuluDay --check-mac-feed
       - uses: actions/upload-artifact@v4
         if: always()
         with:

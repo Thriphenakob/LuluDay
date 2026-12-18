@@ -7,7 +7,7 @@ enum MacReleases {
     static let base = "https://github.com/Thriphenakob/LuluDay"
     static let endpoint = URL(string: "https://api.github.com/repos/Thriphenakob/LuluDay/releases?per_page=100")!
     static let file = "LuluDay-macOS-arm64.zip"
-    static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0"
+    static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.1"
     static func parts(_ value:String) -> [Int]? {
         let fields=value.split(separator:".",omittingEmptySubsequences:false)
         guard fields.count==3, fields.allSatisfy({ s in
@@ -48,25 +48,48 @@ enum MacReleases {
         if best.isEmpty {throw URLError(.resourceUnavailable)}
         return best
     }
+    static let mirror = URL(string:"https://raw.githubusercontent.com/Thriphenakob/LuluDay/main/docs/mac-latest.json")!
+
+    // Both paths go through the same strict tag and attachment checks. Only retry once.
     static func fetch(_ finish:@escaping (String?)->Void){
+        query(endpoint){ version in
+            if let v=version {finish(v)} else {query(mirror,finish)}
+        }
+    }
+    private static func query(_ url:URL, _ finish:@escaping (String?)->Void){
         let config=URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies=false
         config.urlCredentialStorage=nil
         config.timeoutIntervalForRequest=12
         config.timeoutIntervalForResource=20
         let session=URLSession(configuration:config)
-        var request=URLRequest(url:endpoint,cachePolicy:.reloadIgnoringLocalCacheData)
+        var request=URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData)
         request.setValue("LuluDay-Mac/"+current,forHTTPHeaderField:"User-Agent")
-        request.setValue("application/vnd.github+json",forHTTPHeaderField:"Accept")
+        request.setValue(url==endpoint ? "application/vnd.github+json":"*/*",forHTTPHeaderField:"Accept")
         session.dataTask(with:request){data,response,error in
             defer{session.finishTasksAndInvalidate()}
             var result:String?
-            if error==nil,let r=response as? HTTPURLResponse,r.statusCode==200,r.url==endpoint,let data=data {
+            if error==nil,let r=response as? HTTPURLResponse,r.statusCode==200,r.url==url,let data=data {
                 result=try? latest(data)
             }
             let version=result
             DispatchQueue.main.async{finish(version)}
         }.resume()
+    }
+    // Explicit command-line check for release builds. Never loads a user's save.
+    static func verifyFeed() throws {
+        var feed:String?,backup:String?
+        var completed=0
+        fetch{feed=$0;completed+=1}
+        query(mirror){backup=$0;completed+=1}
+        let timeout=Date().addingTimeInterval(45)
+        while completed<2 && timeout.timeIntervalSinceNow>0 {
+            RunLoop.current.run(until:Date().addingTimeInterval(0.08))
+        }
+        guard let version=feed,let mirrored=backup,parts(version) != nil,parts(mirrored) != nil else{
+            throw LuluError.message("Public Mac update endpoints are unavailable.")
+        }
+        print("PASS: public Mac release v"+version+", fallback v"+mirrored)
     }
     static func verify() throws {
         func release(_ tag:String, _ prerelease:Bool=false, _ draft:Bool=false, _ name:String=file, _ host:String=base)->[String:Any]{
@@ -79,8 +102,8 @@ enum MacReleases {
                    release("mac-v9.0.0/other"),release("mac-v2.3.0-beta")]
         let invalid=try JSONSerialization.data(withJSONObject:wrong)
         let valid=try JSONSerialization.data(withJSONObject:wrong+[release("mac-v1.10.0"),release("mac-v1.3.0")])
-        guard current=="1.2.0",try latest(valid)=="1.10.0",(try? latest(invalid))==nil,
-              !newer(current),newer("1.2.1"),!newer("1.1.0"),!newer("v1.4.0"),
+        guard current=="1.2.1",try latest(valid)=="1.10.0",(try? latest(invalid))==nil,
+              !newer(current),newer("1.2.2"),!newer("1.1.0"),!newer("v1.4.0"),
               page("1.3.0").absoluteString==base+"/releases/tag/mac-v1.3.0",page("../outside")==page(current)
         else{throw LuluError.message("Mac update selection failed")}
         print("PASS: Mac-only release selection, version order, exact asset and browser destination")

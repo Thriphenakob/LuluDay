@@ -5,11 +5,11 @@
 <p align="center"><strong>你忙你的。偶尔低头，看看它在偷偷干什么。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.6.1</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/mac-v1.2.0/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.2 · M 系列</strong></a><br>
+  <a href="https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe"><strong>带噜噜回家 · Windows v1.6.1</strong></a>　 · 　<a href="https://github.com/Thriphenakob/LuluDay/releases/download/mac-v1.2.1/LuluDay-macOS-arm64.zip"><strong>下载 Mac v1.2.1 · M 系列</strong></a><br>
   <sub>非官方同人桌宠　 /　 动画内置，可离线陪伴　 /　 无需账号</sub>
 </p>
 
-### Mac v1.2 · 一封小信，等你亲手拆开
+### Mac v1.2.1 · 一封小信，等你亲手拆开
 
 右键噜噜，选「陪伴 → 小剧场 → 一封小信」。等它把信递过来，点一下，看看它有多害羞。
 
@@ -20,7 +20,7 @@ M 系列 Mac 版从 43 段扩充到 **111 段动画**。小屋右上角的 **相
   <img src="docs/images/mac-guide.png" width="41%" alt="Mac 版内置相处手册">
 </p>
 
-[Mac 发行说明](https://github.com/Thriphenakob/LuluDay/releases/tag/mac-v1.2.0)　·　[Mac 相处指南](docs/MAC.md)
+[Mac 发行说明](https://github.com/Thriphenakob/LuluDay/releases/tag/mac-v1.2.1)　·　[Mac 相处指南](docs/MAC.md)
 
 以下桌面牵手、实时玩具和换装演示来自 Windows 版。
 
@@ -117,13 +117,13 @@ M 系列 Mac 版从 43 段扩充到 **111 段动画**。小屋右上角的 **相
 | 选你的电脑 | 第一次打开 |
 | --- | --- |
 | [Windows 64 位 · v1.6.1](https://github.com/Thriphenakob/LuluDay/releases/latest/download/LuluDay.exe) | 下载后双击 `LuluDay.exe`。单文件约 323 MiB，需要 .NET Framework 4.8（微软桌面运行环境）。 |
-| [Mac M 系列 · v1.2](https://github.com/Thriphenakob/LuluDay/releases/download/mac-v1.2.0/LuluDay-macOS-arm64.zip) | macOS 12 及以上。解压后把应用拖进「应用程序」。[第一次打开 Mac 版](docs/MAC.md) |
+| [Mac M 系列 · v1.2.1](https://github.com/Thriphenakob/LuluDay/releases/download/mac-v1.2.1/LuluDay-macOS-arm64.zip) | macOS 12 及以上。解压后把应用拖进「应用程序」。[第一次打开 Mac 版](docs/MAC.md) |
 
 **已经在用 Windows v1.5 或 v1.6.0？** 右键噜噜，打开「偏好 → 检查更新 → 立即检查」。也可以等噜噜用气泡提醒你。v1.0、v1.1 和本地互动预览版请用上面的链接手动下载。更新前先点「保存并退出」，再用新程序替换旧程序。正式版沿用原来的便签、手帐和收藏。[备份与迁移](docs/GUIDE.md#迁移存档)
 
 从 Windows v1.5 起，默认每 24 小时向 GitHub 检查一次正式版本，只提醒，由你决定是否下载。可在「偏好 → 检查更新」里关闭。Mac v1.2 从独立的 Mac 发行页检查更新，下载时请选择对应系统。
 
-<sub>Windows 版未签名。Mac 版使用本地临时签名，未经 Apple 公证。请从原仓库下载并核对<a href="https://github.com/Thriphenakob/LuluDay/releases/latest">Windows 校验值</a>或<a href="https://github.com/Thriphenakob/LuluDay/releases/tag/mac-v1.2.0">Mac 校验值</a>。</sub>
+<sub>Windows 版未签名。Mac 版使用本地临时签名，未经 Apple 公证。请从原仓库下载并核对<a href="https://github.com/Thriphenakob/LuluDay/releases/latest">Windows 校验值</a>或<a href="https://github.com/Thriphenakob/LuluDay/releases/tag/mac-v1.2.1">Mac 校验值</a>。</sub>
 
 ## 要不要一起专注五分钟？
 

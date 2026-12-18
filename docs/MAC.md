@@ -1,6 +1,6 @@
 # 在 Mac 上和噜噜一起工作
 
-[返回首页](../README.md)　·　[下载 M 系列版 v1.2](https://github.com/Thriphenakob/LuluDay/releases/download/mac-v1.2.0/LuluDay-macOS-arm64.zip)　·　[相处指南](GUIDE.md)
+[返回首页](../README.md)　·　[下载 M 系列版 v1.2.1](https://github.com/Thriphenakob/LuluDay/releases/download/mac-v1.2.1/LuluDay-macOS-arm64.zip)　·　[相处指南](GUIDE.md)
 
 仅支持配备 Apple M 系列芯片、运行 macOS 12 或更高版本的 Mac。点左上角的苹果菜单 →「关于本机」即可查看芯片型号。111 段动作和 12 个动画教程都已内置，可以离线使用。检查更新时会连接 GitHub，不用登录。
 
@@ -10,7 +10,7 @@
 
 **相处手册**　点小屋右上角的小书，或者点菜单栏头像 → 相处手册。12 个教程分为「亲近噜噜」「点播陪伴」「日常小屋」。看动画下方的三步提示，随时可以暂停、重播或跳到下一招。演示不会操作真实鼠标，也不会改动便签和计时。
 
-**更新提示**　v1.1 没有检查更新功能，需要手动下载一次。v1.2 起默认每 24 小时检查一次 Mac 正式版，专注、安静和睡觉期间不弹气泡。点击提示进入更新页，可选择明天提醒或跳过这一版。点「偏好 → 检查更新」可立即检查或关闭自动检查。只会查询公开的发行信息，应用不会上传你的存档或自动下载安装。
+**更新提示**　v1.1 没有检查更新功能，需要手动下载一次。v1.2 起默认每 24 小时检查一次 Mac 正式版，专注、安静和睡觉期间不弹气泡。点击提示进入更新页，可选择明天提醒或跳过这一版。点「偏好 → 检查更新」可立即检查或关闭自动检查。只会查询公开的发行信息，应用不会上传你的存档或自动下载安装。v1.2.1 在 GitHub 版本查询受限时会改用本仓库的备用版本清单。
 
 <p align="center">
   <img width="45%" src="images/mac-guide.png" alt="Mac 相处手册里的动画和操作步骤">
@@ -21,7 +21,7 @@ Mac 的传球是点按回应的小剧场。Windows 的实时百宝箱、牵手�
 
 ## 第一次打开
 
-1. 从[Mac v1.2 发行页](https://github.com/Thriphenakob/LuluDay/releases/tag/mac-v1.2.0)下载 `LuluDay-macOS-arm64.zip`（约 306 MiB）。双击解压，把 `LuluDay.app` 拖进「应用程序」。
+1. 从[Mac v1.2.1 发行页](https://github.com/Thriphenakob/LuluDay/releases/tag/mac-v1.2.1)下载 `LuluDay-macOS-arm64.zip`（约 306 MiB）。双击解压，把 `LuluDay.app` 拖进「应用程序」。
 2. 双击打开。噜噜会出现在桌角，屏幕顶部菜单栏也会多一个小头像。程序常驻菜单栏，Dock 里没有单独的图标。
 3. 在噜噜身上右键，或按住 Control 再点一下，打开小屋。试试「陪伴 → 小剧场 → 躲猫猫」。等它躲好，再点一下回应。
 
@@ -91,5 +91,7 @@ ditto -x -k build/mac/LuluDay-macOS-arm64.zip "$result"
 | [Updates.swift](../macos/Updates.swift) | 只接受带有 M 系列压缩包的 Mac 正式版标签。 |
 | [guide.js](../macos/ui/guide.js) | 在独立画布上播放教程。 |
 | [assets.cjs](../macos/assets.cjs) | 读取 [共用动作清单](../assets/library.txt)和透明视频，生成帧包、缩略图、教程画面及图标。 |
+
+Mac 正式版本使用 `mac-vX.Y.Z` 标签。发布时保留 Windows 的最新发行标记，在 Mac 包公开且校验通过后，同步更新 [备用版本清单](mac-latest.json) 中的标签、文件大小和下载地址。
 
 Windows 和 Mac 共用 111 段动作素材与播放清单，行为代码分开维护。改动共用素材时请同时检查两边的裁切、缩略帧和互动时间。发布衍生作品前请阅读[代码许可和角色素材说明](ASSETS.md)。

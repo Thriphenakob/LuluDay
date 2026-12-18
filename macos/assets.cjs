@@ -16,8 +16,10 @@ function ffmpeg(args, input) {
   return r.stdout;
 }
 const width=192,height=208,frame=width*height*4;
-// Keep the tested M-series 1.1 interaction cues while Windows ships its new engine.
-const rows=fs.readFileSync('macos/library-v1.1.txt','utf8').trim().split(/\r?\n/).filter(x=>x && !x.startsWith('#'));
+// Share the exact motion order, cue frames and cropping with Windows.
+const lessons=new Set('blink soft arms lift jump wave peek boat melon leaf offer desk paper tea pillow card'.split(' '));
+fs.mkdirSync(path.join(output,'guide'),{recursive:true});
+const rows=fs.readFileSync('assets/library.txt','utf8').trim().split(/\r?\n/).filter(x=>x && !x.startsWith('#'));
 function filter(id, override) {
   const base='scale=224:224:flags=lanczos,crop=192:208:16:0';
   if(override) return override;
@@ -44,10 +46,17 @@ let frames=0;
 for(const row of rows){
   const [id,label,kind,thumb,a,b,cue,extra]=row.split('|');
   if(!/^[a-z][a-z0-9_-]*$/.test(id)||Object.hasOwn(library,id))throw Error('Invalid clip '+id);
-  const source=id==='sleep'?'sleep-v11':id;
+  const source=id;
   const decoded=ffmpeg(['-vcodec','libvpx-vp9','-i','assets/clips/'+source+'.webm','-an','-vf','format=rgba,'+filter(id,extra),'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','bgra','-']);
   const count=decoded.length/frame;
   if(!Number.isInteger(count)||count<12||[thumb,a,b,cue].some(x=>!/^\d+$/.test(x)||+x>=count)||+a>+b)throw Error(id+' invalid index');
+  // Each manual lesson loads only its own offline sheets. The live pet still uses video.pack.
+  if(lessons.has(id)){
+    const grid='10x'+Math.ceil(count/10);
+    const atlas=ffmpeg(['-f','rawvideo','-pix_fmt','bgra','-s','192x208','-i','-','-vf',
+      'scale=132:143:flags=lanczos,format=rgba,tile='+grid+':color=black@0','-frames:v','1','-c:v','png','-f','image2pipe','-'],decoded);
+    fs.writeFileSync(path.join(output,'guide',id+'.png'),atlas);
+  }
   header(str(row));header(u32(count));
   library[id]={id,label,kind,thumb:+thumb,a:+a,b:+b,cue:+cue,count};
   for(let n=0;n<count;n++){

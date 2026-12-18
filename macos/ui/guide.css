@@ -1,0 +1,32 @@
+header .book{margin-left:auto;display:flex;gap:4px;align-items:center;justify-content:center;padding:6px 10px;border-radius:14px;background:#fff9e9;color:var(--green);font-size:12px;white-space:nowrap}
+header .book:hover{background:#fff}
+main.play .actions{overflow-y:auto;min-height:0;grid-template-rows:none;grid-auto-rows:86px;align-content:start;padding-right:3px;scrollbar-gutter:stable}
+main.play .actions button{min-height:77px}
+main.play .actions img{height:58px;flex:none}
+.updates .timer{margin-top:2px}
+.checkState{font-size:15px;margin:6px 0}
+.updates .row{margin:9px 0}
+.manual header,.manual nav,.manual footer{display:none}
+.manualPage{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.manualPage>*{flex:none}
+.bookbar{display:grid;align-items:center;grid-template-columns:69px 1fr 69px;font-size:18px;text-align:center;margin:2px 0 5px}
+.bookbar button{min-height:31px;font-size:13px}
+.bookbar button:last-child{width:32px;justify-self:end}
+.manualPage .choice button{font-size:12px;padding:5px 1px}
+.manualPage .topics button{background:transparent;min-height:29px}
+.manualPage .topics .selected{background:var(--honey);color:#754315}
+.manualPage .between{padding:2px 4px}
+.manualPage .between b{font-size:17px}
+.bookstage{background:#fff0d1;border-radius:17px;overflow:hidden}
+#demo{width:100%;height:auto;display:block}
+#bookcue{display:flex;align-items:center;gap:9px;min-height:54px;padding:5px 10px;font-size:13px;font-weight:600}
+#bookcue b{display:inline-block;background:var(--green);color:white;text-align:center;min-width:24px;line-height:24px;border-radius:50%}
+.manualPage .controls{display:grid;gap:12px;align-items:center;grid-template-columns:74px 1fr 74px}
+.controls button{font-size:12px;min-height:32px}
+.controls .meter{background:#ede3d0;margin:0}
+.controls .meter i{background:#de9343;transition:none}
+.manualPage .hint{margin:1px 5px;min-height:39px;line-height:1.65;color:#705938}
+.manualPage .row{display:grid;grid-template-columns:1fr 1.75fr 1fr;margin-top:auto}
+.manualPage .row button{min-height:40px}
+@media(max-height:640px){.manualPage{gap:6px}.bookbar{margin:0}.bookstage{max-width:335px;width:100%;align-self:center}#bookcue{min-height:45px}}
+@media(max-width:380px){header{padding:8px;gap:6px}header .book{padding:5px 6px}header img{width:52px}}

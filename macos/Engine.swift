@@ -78,6 +78,8 @@ final class Engine {
         let t=Date().timeIntervalSince1970
         let e=try Engine(resources:resources,storage:storage,now:t)
         try e.frames.verify()
+        try expect(e.frames.order.count==111,"Mac animation catalog")
+        try expect(e.panelData().contains(MacReleases.current),"Bundle and update versions differ")
         func expect(_ x:Bool,_ text:String) throws { if !x {throw LuluError.message(text)} }
         for (i,id) in e.frames.order.enumerated() {
             let start=t+Double(i)*12

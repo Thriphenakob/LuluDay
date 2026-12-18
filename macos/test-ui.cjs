@@ -55,7 +55,7 @@ async function run(){
       await page.click('[data-act=group][data-value="'+i+'"]');
       count+=await page.locator('.actions button').count();await shot('play'+i);
     }
-    assert.equal(count,43);
+    assert.equal(count,111);
     for (const height of [680,640,604]) {
       await page.setViewportSize({width:402,height});
       for(let i=0;i<4;i++){
@@ -74,8 +74,37 @@ async function run(){
     await page.click('nav button:nth-child(5)');await shot('settings');
     await page.click('[data-value=quiet]');await page.waitForSelector('[data-value=quiet].on');
     await page.setViewportSize({width:360,height:505});await shot('compact');
-    assert.equal(life.s.quiet,true);assert.deepEqual(errors,[]);
-    console.log('PASS: five pages, all 43 thumbnails, escaped text, focus/pause/stop, quiet, compact screen');
+    assert.equal(life.s.quiet,true);
+    await page.setViewportSize({width:402,height:680});
+    const snapshot=JSON.stringify(life.s);
+    await page.click('header .book');
+    for(let i=0;i<12;i++){
+      await page.waitForFunction(()=>window.guideReady&&Number(document.querySelector('#demo').dataset.frame)>=1,null,{timeout:2500}).catch(async e=>{
+        console.error('lesson',i,errors,await page.locator('main').innerText());throw e;
+      });
+      assert.equal(await page.locator('.topics .selected').count(),1);
+      const size=await page.locator('main').evaluate(x=>[x.scrollWidth-x.clientWidth,x.scrollHeight-x.clientHeight]);
+      assert.deepEqual(size,[0,0],'manual fits '+i);
+      if(i===1){
+        await page.waitForTimeout(1760);await shot('manual');
+        await page.click('[data-value=pause]');
+        const n=await page.locator('#demo').getAttribute('data-frame');await page.waitForTimeout(125);
+        assert.equal(n,await page.locator('#demo').getAttribute('data-frame'));
+        await page.click('[data-value=restart]');
+        await page.waitForFunction(()=>Number(document.querySelector('#demo').dataset.frame)>0);
+      }
+      await page.click('[data-value=next]');
+    }
+    assert.equal(JSON.stringify(life.s),snapshot,'guide never affects the pet');
+    await page.click('.bookbar button:first-child');
+    await page.click('[data-value="6"][data-act=page]');await shot('updates');
+    await page.click('[data-value=autoUpdate]');await page.waitForSelector('[data-value=autoUpdate]:not(.on)');
+    assert.equal(life.s.autoUpdate,false);
+    life.act('checked','1.3.0',t);await send(life.snapshot(),6);
+    await page.waitForSelector('[data-act=skipVersion]');await shot('available');
+    await page.click('[data-act=skipVersion]');await page.waitForFunction(()=>document.body.innerText.includes('已跳过'));
+    assert.deepEqual(errors,[]);
+    console.log('PASS: five pages, manual with 12 animations, Mac updates, all 111 thumbnails, escaped text, focus/pause/stop, quiet, compact screen');
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

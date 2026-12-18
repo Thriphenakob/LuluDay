@@ -6,8 +6,26 @@ const questions={
   sorry:'戳我一下，还能抱抱吗？', yam:'点我帮忙擦掉红薯灰。',peek:'我躲好啦。找到我就点一下。',
   flop:'这里好舒服。点我拉一把？',edge:'想歇一歇吗？点我一起休息。',tea:'这一杯给你，点我接住。',
   plane:'下一轮想做什么？点我先记下。',offer:'送你的小花。点我夹进手帐。',invite:'点我陪你专注。',
-  ball:'我把球传过去啦，点我接住！'
+  ball:'我把球传过去啦，点我接住！',
+  daisy:'闻到小花的香味了吗？',cheeks:'谁先忍不住笑？',bash:'捂住脸，你还认得我吗？',
+  grump:'哼……你哄我一下嘛。',bubble:'快来戳一下泡泡！',windmill:'一起吹一口气吧。',
+  blocks:'快帮我扶一下！',boat:'要一起送小船出发吗？',toy:'小熊也想抱抱。',star:'一起许个愿吧。',
+  card:'收件人是你，点我拆开。',drawing:'我画的太阳像不像？',tailor:'帮我量一量肚皮。',juggle:'我能接住吗？'
 };
+const extraReplies={
+  daisy:['soft','一起闻了闻小花。'],cheeks:['phew','一起鼓起脸又松了口气。'],bash:['heart','在小手后面找到了噜噜。'],
+  grump:['arms','和闹别扭的噜噜和好了。'],bubble:['startle','一起戳破了一颗泡泡。'],windmill:['cheeks','小风车转起来了。'],
+  blocks:['puzzled','积木哗啦倒了一地。'],boat:['wave','目送小纸船出发。'],toy:['arms','和小熊一起抱了抱。'],
+  star:['proud','一起许了个小心愿。'],card:['bash','拆开了噜噜的信。'],drawing:['proud','收下了它画的小太阳。'],
+  tailor:['patshorts','量好肚皮，裤子还穿得下。'],juggle:['proud','小球接住啦。']
+};
+const currentVersion='1.2.0';
+function hasUpdate(v){
+  if(!/^(0|[1-9][0-9]{0,4})(\.(0|[1-9][0-9]{0,4})){2}$/.test(v||''))return false;
+  const a=v.split('.').map(Number),b=currentVersion.split('.').map(Number);
+  for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];
+  return false;
+}
 const pick=(a,avoid)=>{const b=a.filter(x=>x!==avoid);return b.length?b[Math.floor(Math.random()*b.length)]:a[0]};
 const clean=(s,n)=>Array.from(String(s||'').replace(/[\r\n]+/g,' ').trim()).slice(0,n).join('');
 const pad=x=>String(x).padStart(2,'0');
@@ -19,12 +37,15 @@ class Life {
     const init={first:now,last:now,day:day(now),notes:[],serial:0,active:0,diary:[],nick:'',friends:0,
       plant:0,announced:0,cranes:0,rounds:0,pocket:gifts.map(()=>0),today:0,done:0,minutes:0,all:0,
       mode:'home',duration:25,gap:5,end:0,left:0,length:0,paused:false,sleep:false,zoom:1,pace:1,
-      quiet:false,roam:true,pin:true,welcome:true,remind:true,showTime:false,fling:false,lastSnack:0};
+      quiet:false,roam:true,pin:true,welcome:true,remind:true,showTime:false,fling:false,lastSnack:0,
+      autoUpdate:true,lastCheck:0,lastSuccess:0,macVersion:'',notified:'',skip:'',remindAfter:0};
     let restored=null;
     try{restored=JSON.parse(saved||'null')}catch(_){}
     if(!restored||!Array.isArray(restored.notes)||!Array.isArray(restored.diary)||
        !Array.isArray(restored.pocket)||restored.pocket.length!==8)restored=null;
     const s=this.s=Object.assign(init,restored||{});
+    this.updateState='';this.autoOffer=true;
+    if(!hasUpdate(s.macVersion))s.macVersion='';
     this.away=false;this.nextBreak=now+2700;this.lastTap=0;this.dirty=true;
     this.page=-1;this.lastRandom='';this.nextDue=0;this.clear();this.roll();
     if(!restored)this.log('带着一颗小橘子，搬进了你的桌面。');
@@ -136,6 +157,7 @@ class Life {
   surprise(){
     const s=this.s;
     const bag=['peek','tea','flop','tidy','ball','plane','light','spin','edge','pine','puzzled','grin','sorry','soak','focusbird','walk','think'];
+    bag.push(...Object.keys(extraReplies),'tangerine','ear','fold','excited','pocket','stash','nibble','glasses','mug','pillowhug');
     if(s.notes.some(n=>!n.done))bag.push('invite','invite','invite');
     if(this.now-s.lastSnack>240)bag.push('yam','melon','ice');
     if(s.friends>3)bag.push('offer','clap');
@@ -160,6 +182,7 @@ class Life {
   }
   answer(){
     const choice=this.offer,id=this.scene,s=this.s;this.release();this.dirty=true;
+    if(choice==='update'){this.page=6;return}
     if(choice==='rest')this.start(false,s.gap);
     if(choice==='resume')this.start(true,s.duration);
     if(choice==='five')this.start(true,5);
@@ -170,7 +193,7 @@ class Life {
     if(id==='edge')this.start(false,s.gap);
     if(id==='invite')this.start(true,s.duration);
     if(id==='plane')this.page=1;
-    const replies={
+    const replies={...extraReplies,
       sorry:['arms','给了噜噜一个拥抱。'],peek:['wave','在小门后找到了噜噜。'],
       yam:['soft','帮噜噜擦掉了红薯灰。'],flop:['grin','轻轻拉了噜噜一把。'],
       tea:['soft','一起喝了一杯茶。'],offer:['grin','收下了一朵小花。'],ball:['grin','接球成功！']
@@ -203,6 +226,15 @@ class Life {
     const n=s.notes.find(e=>e.id===Number(value));
     this.dirty=true;
     switch(type){
+      case 'checking':
+        s.lastCheck=now;this.updateState='checking';this.autoOffer=value==='auto';break;
+      case 'checked':
+        if(!value){this.updateState='failed';break}
+        if(value!==s.macVersion){s.remindAfter=0;s.notified=''}
+        s.macVersion=value;s.lastSuccess=now;this.updateState='ok';break;
+      case 'skipVersion':case 'later':
+        s.skip=type==='skipVersion'?s.macVersion:'';s.remindAfter=type==='later'?now+86400:0;
+        s.notified='';this.autoOffer=true;if(this.offer==='update')this.release();break;
       case 'tap':this.tap(value);break;
       case 'add':this.add(value);break;
       case 'select':if(n&&!n.done&&!this.timed())s.active=n.id;break;
@@ -219,8 +251,9 @@ class Life {
       case 'wake':if(s.sleep||this.away)this.wake();break;
       case 'nick':s.nick=clean(value,9);break;
       case 'toggle':
-        if(['quiet','roam','pin','welcome','remind','showTime','fling'].includes(value)){
+        if(['quiet','roam','pin','welcome','remind','showTime','fling','autoUpdate'].includes(value)){
           s[value]=!s[value];
+          if(value==='autoUpdate'&&!s.autoUpdate&&this.offer==='update')this.release();
           if((value==='quiet'&&s.quiet)||(value==='welcome'&&!s.welcome)){this.away=false;this.clear();this.idle()}
           if(value==='roam'&&!s.roam)this.direction=0;
         }break;
@@ -268,6 +301,11 @@ class Life {
     if(this.scene&&(now-this.since)*24>=this.lib[this.pose].cue&&now<this.until){
       this.held=true;this.ask('scene',questions[this.pose],6.5);return;
     }
+    if(this.autoOffer&&s.autoUpdate&&!this.timed()&&!s.quiet&&!this.scene&&!this.offer&&this.sayUntil<=now&&
+       hasUpdate(s.macVersion)&&s.notified!==s.macVersion&&s.skip!==s.macVersion&&s.remindAfter<=now){
+      s.notified=s.macVersion;this.dirty=true;
+      this.ask('update','Mac 有新版本 v'+s.macVersion+'，点我看看。',16);return;
+    }
     if(now<this.until)return;
     this.scene='';
     if(this.timed()){this.study();return}
@@ -282,12 +320,13 @@ class Life {
       if(now>=this.eventAt){this.surprise();return}
       if(now>=this.soloAt){
         this.soloAt=now+[105,39,16][s.pace]+Math.random()*[60,39,21][s.pace];
-        this.play(pick(['think','doze','read','soft','calm','edge','paper','tidy',s.roam?'walk':'blink'],this.pose));return;
+        this.play(pick(['think','doze','read','soft','calm','edge','paper','tidy','bashful','scratch','notes','glance','phew','mug','fingers','towel','ear','swayhead','droop','sigh','patbelly','proud','stretcharm',s.roam?'walk':'blink'],this.pose));return;
       }
     }
     this.idle();
   }
   frame(now,carried){
+    const s=this.s;
     const lift=carried>=0&&!this.s.sleep;
     const id=lift?'lift':this.pose,clip=this.lib[id],len=clip.b-clip.a;
     let f=Math.max(0,(now-this.since)*24);
@@ -304,7 +343,7 @@ class Life {
     const index=Math.max(0,Math.min(clip.count-1,Math.floor(f+1e-5)));
     let message=this.sayUntil>now?this.text:'';
     if(!message&&this.timed()&&this.s.showTime)message=(this.s.paused?'已暂停  ':this.s.mode==='work'?'专注  ':'休息  ')+clock(this.left());
-    return {id,index,message,direction:this.direction,zoom:this.s.zoom,pin:this.s.pin,fling:this.s.fling&&!this.timed()&&!this.s.sleep,dirty:this.dirty,page:this.page};
+    return {id,index,message,checkDue:s.autoUpdate&&(!s.lastCheck||s.lastCheck>now+300||now-s.lastCheck>=86400),direction:this.direction,zoom:this.s.zoom,pin:this.s.pin,fling:this.s.fling&&!this.timed()&&!this.s.sleep,dirty:this.dirty,page:this.page};
   }
   snapshot(){
     const s=this.s;
@@ -312,7 +351,7 @@ class Life {
     const days=1+Math.max(0,Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(first.getFullYear(),first.getMonth(),first.getDate()))/86400000));
     const rank=['刚认识','熟面孔','好朋友','老搭档','最好的家人'][[8,25,60,140].filter(n=>s.friends>=n).length];
     const status=s.sleep?'睡着了':this.away?'在等你回来':s.paused?'已暂停':s.mode==='work'?'陪你专注':s.mode==='break'?'一起休息':this.offer?'在等你回应':'悠闲自在';
-    return {s,days,rank,status,gifts,active:this.active()||null,left:this.left(),time:clock(this.timed()?this.left():s.duration*60),stage:this.stage()};
+    return {s,days,rank,status,gifts,currentVersion,updateState:this.updateState,upgrade:hasUpdate(s.macVersion),active:this.active()||null,left:this.left(),time:clock(this.timed()?this.left():s.duration*60),stage:this.stage()};
   }
   save(){this.dirty=false;this.s.last=this.now;return JSON.stringify(this.s)}
 }

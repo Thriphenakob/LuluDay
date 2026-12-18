@@ -63,7 +63,7 @@ function diary({s,gifts}){
     heading('一起走过的日子')+s.diary.map(l=>'<div class="diary"><small>'+esc(l.slice(0,12))+'</small>'+esc(l.slice(12).trim())+'</div>').join('');
 }
 function prefs({s}){
-  return heading('希望噜噜怎么叫你？')+form('nickname',drafts.nickname??s.nick,'留空就好','保存')+
+  return wide(current.upgrade?'检查更新 · 有新版本':'检查更新 · Mac v'+current.currentVersion,'page',6,current.upgrade)+heading('希望噜噜怎么叫你？')+form('nickname',drafts.nickname??s.nick,'留空就好','保存')+
     heading('休息时长')+choice('gap',['3 分','5 分','10 分'],[3,5,10],s.gap)+
     heading('大小')+choice('zoom',['小巧','标准','大只'],[0,1,2],s.zoom)+
     heading('主动邀请')+choice('pace',['偶尔','平常','活泼'],[0,1,2],s.pace)+'<div style="height:8px"></div>'+
@@ -71,18 +71,35 @@ function prefs({s}){
     wide('回到主屏右下角','reset')+hint('离席判断只用系统空闲时长。昵称与便签保存在本机。')+
     '<details><summary>关于噜噜陪你 · 代码与素材许可</summary><p>水豚噜噜非官方同人桌宠。MIT 许可仅适用于程序代码，角色和动画不在授权范围内。</p><pre>'+esc(license)+'</pre></details>';
 }
+function updates({s,currentVersion,updateState,upgrade}){
+  const version=esc(s.macVersion||'');
+  const status=updateState==='checking'?'正在连接 GitHub…':
+    updateState==='failed'?'暂时没连上 GitHub，请稍后再试。':
+    upgrade?'有新版本 v'+version+' 可用。':s.lastSuccess?'上次检查时已是最新版本。':'还没有检查过。';
+  return '<div class="timer"><b>Mac 版 · v'+esc(currentVersion)+'</b><div class="checkState">'+status+'</div>'+
+    (s.lastSuccess?'<small>上次成功检查　'+new Date(s.lastSuccess*1000).toLocaleString('zh-CN')+'</small>':'')+'</div>'+
+    row(button('立即检查','checkNow','',upgrade?'':'primary'),button(upgrade?'去 GitHub 下载':'查看当前发行页','openVersion','',upgrade?'primary':''))+
+    (upgrade?row(button('明天提醒','later'),button('跳过此版本','skipVersion'))+
+    hint(s.skip===s.macVersion?'已跳过此版本。仍可手动下载。':s.remindAfter>Date.now()/1000?'明天再提醒你。':''):'')+
+    tick('自动检查 Mac 正式版本','autoUpdate',s.autoUpdate)+
+    hint('开启后，默认每 24 小时向 GitHub 查询一次 Mac 正式版。不会上传便签或手帐，也不会自动下载安装。')+
+    heading('更新时保留原来的进度')+hint('下载 M 系列压缩包，先在旧版选「保存并退出」，再解压并替换「应用程序」里的 LuluDay.app。')+
+    wide('返回偏好','page',4);
+}
 function toast(s){el('toast').textContent=s;clearTimeout(toastID);toastID=setTimeout(()=>el('toast').textContent='',1800)}
 function render(force=false){
   if(!current)return;
   const v=current,s=v.s;
-  const stateKey=JSON.stringify([page,group,v.stage,s.mode,s.paused,s.sleep,s.day,s.today,s.done,s.duration,s.active,s.notes,s.cranes,s.plant,s.zoom,s.quiet,s.nick,s.gap,s.pace,s.pin,s.remind,s.showTime,s.welcome,s.roam,s.fling,s.diary.length,s.diary[0]]);
+  const stateKey=page===5?"handbook":JSON.stringify([page,group,s.autoUpdate,v.updateState,s.macVersion,s.lastSuccess,s.skip,s.remindAfter,v.stage,s.mode,s.paused,s.sleep,s.day,s.today,s.done,s.duration,s.active,s.notes,s.cranes,s.plant,s.zoom,s.quiet,s.nick,s.gap,s.pace,s.pin,s.remind,s.showTime,s.welcome,s.roam,s.fling,s.diary.length,s.diary[0]]);
   if(key!==stateKey||force){
+    Handbook.stop();document.body.classList.toggle('manual',page===5);
     const old=el('body').scrollTop,focusID=document.activeElement.id,cur=document.activeElement.selectionStart;
-    el('nav').innerHTML=tabs.map((s,i)=>button(s,'page',i,i===page?'selected':'')).join('');
+    el('nav').innerHTML=tabs.map((s,i)=>button(s,'page',i,i===page||i===4&&page===6?'selected':'')).join('');
     const body=el('body');
-    body.innerHTML=[focus,notes,actions,diary,prefs][page](v);
+    body.innerHTML=[focus,notes,actions,diary,prefs,Handbook.html,updates][page](v);
+    if(page===5)Handbook.start();
     const tiles=body.querySelectorAll('.actions button').length;
-    body.className=tiles?'play':'';
+    body.className=tiles?'play':page===5?'manualPage':page===6?'updates':'';
     body.style.setProperty('--rows',String(Math.ceil(tiles/4)));
     el('body').scrollTop=force?0:old;
     if(!force&&focusID&&el(focusID)&&el(focusID).tagName==='INPUT'){el(focusID).focus();el(focusID).setSelectionRange(cur,cur)}
@@ -97,7 +114,7 @@ function render(force=false){
 }
 window.receive=(model,next=-1,clips=null,notice='')=>{
   if(clips)library=clips;if(notice)license=notice;
-  if(next>=0&&next<=4)page=next;
+  if(next>=0&&next<=6)page=next;
   current=model;render(next>=0);
 };
 document.addEventListener('input',e=>{if(e.target.tagName==='INPUT')drafts[e.target.id]=e.target.value});
@@ -111,8 +128,11 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const {act,value}=b.dataset;
-  if(act==='page'){page=Number(value);el('toast').textContent='';render(true);return}
+  if(act==='manual'){Handbook.handle(value);return}
+  if(act==='page'){if(+value===5)Handbook.origin=page;page=Number(value);el('toast').textContent='';render(true);return}
   if(act==='group'){group=Number(value);render(true);return}
+  if(act==='checkNow'&&current.updateState==='checking'){toast('正在检查，请稍候。');return}
+  if(act==='checkNow'&&Date.now()/1000-current.s.lastCheck<15){toast('刚检查过，稍后再试。');return}
   if(act==='select'&&current.s.mode!=='home'){toast('先结束正在进行的计时。');return}
   if(act==='focus'){const text=el('task').value;drafts.task='';send('focus',text);return}
   send(act,value);

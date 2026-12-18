@@ -107,6 +107,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
     var web:WKWebView?
     var ready=false, hidden=false
     var currentPage=0
+    var checking=false,manualAfter=0.0
+    var nextUpdatePoll=Date().timeIntervalSince1970+12
     var timer:Timer?
     var drag:Drag?
     var velocity=NSPoint.zero
@@ -165,6 +167,8 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
             i.target=self;return i
         }
         menu.addItem(item("打开小屋",#selector(openFromMenu)))
+        menu.addItem(item("相处手册",#selector(openGuide)))
+        menu.addItem(item("检查更新…",#selector(checkFromMenu)))
         menu.addItem(item("找回噜噜",#selector(restore)))
         menu.addItem(item("回到主屏右下角",#selector(resetPosition)))
         menu.addItem(item("暂时藏起",#selector(tuck)))
@@ -291,6 +295,10 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         }
         let frame=engine.frame(at:time,inactive:hidden ? -1:idle,blocked:drag != nil || home?.isVisible==true,
             lift:drag?.moved==true ? max(0,time-(drag?.start ?? time)) : -1)
+        if !smoke && time>=nextUpdatePoll {
+            nextUpdatePoll=time+20
+            if frame["checkDue"] as? Bool == true {checkForUpdates(manual:false)}
+        }
         if engine.shouldSave && (time-lastSave>2 || time<lastSave){save()}
         if !hidden && drag==nil && time-lastSave>30{saveLocation();lastSave=time}
         guard let id=frame["id"] as? String,let index=frame["index"] as? Int else{return}
@@ -382,6 +390,14 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
         case "hide":tuck()
         case "close":home?.orderOut(nil)
         case "reset":resetPosition()
+        case "checkNow": checkForUpdates(manual:true)
+        case "checking","checked": break // Internal events are never accepted from web content.
+        case "openVersion":
+            guard !smoke else{return}
+            let data=Data(engine.panelData().utf8)
+            let model=try? JSONSerialization.jsonObject(with:data) as? [String:Any]
+            let version=(model?["s"] as? [String:Any])?["macVersion"] as? String ?? ""
+            NSWorkspace.shared.open(MacReleases.page(MacReleases.newer(version) ? version:MacReleases.current))
         default:
             let dismiss=["play","plant","feed","random","sleep","wake","find","tired","stuck"].contains(cmd)
             if dismiss{home?.orderOut(nil)}
@@ -406,7 +422,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
     }
     func smokeNext(){
         guard let view=web,let window=home,window.isVisible,pet.isVisible,body.image != nil else {failSmoke("missing window");return}
-        let pages=[0,1,2,3,4,2]
+        let pages=[0,1,2,3,4,2,5,6]
         if testStep==pages.count {
             guard !pet.isOpaque, !pet.hasShadow, pet.frame.width==154, body.bounds.width>100,
                   status.button?.image != nil, status.menu != nil, body.window===pet else {
@@ -427,7 +443,7 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
             guard !pet.isVisible else {failSmoke("hide");return}
             restore()
             guard pet.isVisible,changed>8,!saveError else {failSmoke("restore or render");return}
-            print("PASS: macOS native window, menu, five tabs, WebKit thumbnails, hide/restore, \(changed) updates")
+            print("PASS: macOS native window, menu, five tabs, handbook, updates, WebKit thumbnails, hide/restore, \(changed) updates")
             NSApp.terminate(nil);return
         }
         let p=pages[testStep];updateHome(p)
@@ -435,7 +451,9 @@ final class Companion: NSObject, NSApplicationDelegate, WKScriptMessageHandler, 
             if self.testStep==5 {view.evaluateJavaScript("document.querySelector('[data-value=\"3\"][data-act=\"group\"]').click()")}
             DispatchQueue.main.asyncAfter(deadline:.now()+0.24){
                 let js="""
-                document.querySelector('nav .selected')?.dataset.value === '\(p)' &&
+                (\(p) === 5 ? (document.querySelector('#demo')?.width>0 && window.guideReady===true) :
+                 \(p) === 6 ? !!document.querySelector('[data-act=checkNow]') :
+                 document.querySelector('nav .selected')?.dataset.value === '\(p)') &&
                 document.querySelector('main').textContent.length>8 &&
                 [...document.images].every(x=>x.complete && x.naturalWidth>0) &&
                 (!document.querySelector('[data-act=random]') ||
@@ -475,6 +493,7 @@ struct LuluApp {
                 store=folder.appendingPathComponent("LuluDay",isDirectory:true)
             }
             if test{
+                try MacReleases.verify()
                 try Engine.verify(resources:resources,storage:store)
                 var d=Drag(cursor:NSPoint(x:100,y:100),origin:NSPoint(x:21,y:42),start:0)
                 guard d.location(NSPoint(x:102,y:102),at:0.02)==nil else {exit(1)}

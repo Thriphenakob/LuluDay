@@ -33,6 +33,12 @@ for(let i=0;i<count;i++){
 ok(at===data.length,'pack end');
 const digest=sha.digest('hex');
 console.log(count,'clips',total,'frames',digest);
+ok(count===111 && total===11566,'full motion catalog');
+ok(digest===fs.readFileSync(path.join(resource,'frames.sha256'),'utf8'),'frame hash');
+for(const id of ['blink','soft','arms','lift','jump','wave','peek','boat','melon','leaf','offer','desk','paper','tea','pillow','card']){
+  const png=fs.readFileSync(path.join(resource,'guide',id+'.png'));
+  ok(png.readUInt32BE(16)===1320&&png.readUInt32BE(20)===143*Math.ceil(clips[id].count/10),'manual atlas '+id);
+}
 const t=+new Date(2026,1,16,12)/1000;
 const fresh=(saved='',when=t)=>new global.LuluLife(clips,saved,when);
 let life=fresh();
@@ -81,4 +87,31 @@ life=fresh();life.act('stuck','',t);life.act('tap','body',t+1);ok(life.left()===
 life=fresh();life.act('sleep','',t);life=fresh(life.save(),t+60);ok(life.pose==='sleep','sleep restore');
 life.act('tap','head',t+62);ok(!life.s.sleep,'wake');
 for(let i=0;i<500;i++){life.act('random','',t+i*23+90);ok(!!clips[life.pose],'random')}
+life=fresh();
+ok(life.frame(t,-1).checkDue,'check due after install');
+life.act('checking','auto',t);
+ok(!life.frame(t+86399,-1).checkDue&&life.frame(t+86400,-1).checkDue,'daily rate');
+life.act('checked','1.2.0',t);
+ok(!life.snapshot().upgrade,'same version');
+life.act('checked','1.3.0',t+1);
+life.step(t+10,0,true);ok(!life.offer,'no notification with panel open');
+life.step(t+11,0,false);ok(life.offer==='update','upgrade bubble');
+life.act('tap','body',t+12);ok(life.page===6,'opens Mac update page');
+life.step(t+20,0,false);ok(!life.offer,'no nag');
+life.act('later','',t+23);life.step(t+200,0,false);ok(life.offer!=='update','postponed');
+life.clear();life.step(t+86500,0,false);ok(life.offer==='update','tomorrow');
+life.act('skipVersion','',t+86501);life=fresh(life.save(),t+86600);
+life.step(t+86610,0,false);ok(life.offer!=='update','skipped release persists');
+life.act('toggle','autoUpdate',t+86611);
+ok(!life.frame(t+200000,-1).checkDue,'automatic lookups off');
+for(const what of ['quiet','sleep','focus']){
+  life=fresh();life.act('checked','1.10.0',t);
+  life.act(what==='quiet'?'toggle':what,what==='quiet'?'quiet':'',t);
+  life.step(t+8,0,false);ok(life.offer!=='update','quiet on '+what);
+}
+life=fresh();life.act('checking','manual',t);life.act('checked','1.10.0',t+1);life.step(t+9,0,false);
+ok(life.snapshot().upgrade&&life.offer!=='update','numeric version, manual check without nag');
+life.act('checked','',t+10);ok(life.snapshot().updateState==='failed'&&life.snapshot().upgrade,'offline retains version');
+const migrated=fresh(JSON.stringify({notes:[],diary:['旧手帐'],nick:'小橘',pocket:Array(8).fill(2),friends:50}));
+ok(migrated.s.autoUpdate&&migrated.s.nick==='小橘'&&migrated.s.friends===50&&migrated.s.diary[0]==='旧手帐','v1.1 save import');
 console.log('PASS',n,'checks');
